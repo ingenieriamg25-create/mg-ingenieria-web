@@ -4,4 +4,9 @@
     <loc>https://mgingenieria.cl/</loc>
     <lastmod>2026-10-12</lastmod>
   </url>
+  <url>
+    <loc>https://mgingenieria.cl/privacidad.html</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
 </urlset>

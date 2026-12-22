@@ -599,6 +599,19 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .serv-extra-dark h3{color:#fff}
 @media (max-width:760px){.serv-extra{grid-template-columns:1fr}}
 
+/* ───────── Página legal (privacidad) ───────── */
+.page-legal .site-header{position:sticky;top:0}
+.page-legal .header-inner{justify-content:space-between}
+.legal{padding-top:4rem}
+.legal h1{font-size:clamp(2rem,4vw,2.8rem);margin:.4rem 0 .3rem}
+.legal h2{font-size:1.15rem;margin:2.2rem 0 .6rem;text-transform:none;letter-spacing:0}
+.legal p,.legal li{font-size:.98rem;line-height:1.7}
+.legal ul{list-style:disc;padding-left:1.3rem;display:grid;gap:.35rem;margin:0 0 1rem}
+.legal a:not(.btn){color:var(--navy-800);text-decoration:underline}
+.legal-fecha{color:#7a8599;font-size:.88rem}
+.legal-volver{margin-top:2.6rem}
+.check a{text-decoration:underline;color:inherit}
+
 </style>
 </head>
 <body>
@@ -1135,7 +1148,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
         <div class="field field-wide">
           <label class="check">
             <input type="checkbox" id="f-ok" required>
-            <span>Autorizo a MG Ingeniería a contactarme para responder esta solicitud. <span class="req">*</span></span>
+            <span>Autorizo a MG Ingeniería a contactarme para responder esta solicitud, según su <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. <span class="req">*</span></span>
           </label>
           <p class="error" data-for="f-ok"></p>
         </div>
@@ -1269,7 +1282,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
     </div>
   </div>
   <div class="container footer-bottom">
-    <p>© <span id="year">2026</span> MG Ingeniería. Todos los derechos reservados.</p>
+    <p>© <span id="year">2026</span> MG Ingeniería. Todos los derechos reservados. · <a href="privacidad.html">Política de privacidad</a></p>
     <p><a href="#inicio">Volver arriba ↑</a></p>
   </div>
 </footer>

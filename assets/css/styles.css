@@ -569,3 +569,16 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .serv-extra-dark{background:linear-gradient(150deg,var(--navy-900),var(--navy-700));border-color:transparent;color:rgba(255,255,255,.78)}
 .serv-extra-dark h3{color:#fff}
 @media (max-width:760px){.serv-extra{grid-template-columns:1fr}}
+
+/* ───────── Página legal (privacidad) ───────── */
+.page-legal .site-header{position:sticky;top:0}
+.page-legal .header-inner{justify-content:space-between}
+.legal{padding-top:4rem}
+.legal h1{font-size:clamp(2rem,4vw,2.8rem);margin:.4rem 0 .3rem}
+.legal h2{font-size:1.15rem;margin:2.2rem 0 .6rem;text-transform:none;letter-spacing:0}
+.legal p,.legal li{font-size:.98rem;line-height:1.7}
+.legal ul{list-style:disc;padding-left:1.3rem;display:grid;gap:.35rem;margin:0 0 1rem}
+.legal a:not(.btn){color:var(--navy-800);text-decoration:underline}
+.legal-fecha{color:#7a8599;font-size:.88rem}
+.legal-volver{margin-top:2.6rem}
+.check a{text-decoration:underline;color:inherit}
