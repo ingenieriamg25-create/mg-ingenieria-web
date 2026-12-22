@@ -34,7 +34,7 @@ mg-ingenieria.html               Versión de un solo archivo, para abrir sin int
 4. **Proceso** — las 4 etapas del trabajo
 5. **Proyectos realizados** — una tarjeta por proyecto con su ficha técnica y el modelo
    estructural 3D, que se abre ahí mismo con "Explorar en 3D"
-6. **Quiénes somos** — el ingeniero a cargo y cómo trabaja la oficina. La foto aún no está:
+6. **Quiénes somos** — el ingeniero responsable y la capacidad técnica de la oficina, orientada a constructoras e industria. La foto aún no está:
    en su lugar van las iniciales "MA" dentro del círculo (`.about-mono`)
 7. **Cotizador estimativo** — entrega un rango referencial al instante
 8. **Solicitud de servicio** — formulario que se envía por WhatsApp o correo
