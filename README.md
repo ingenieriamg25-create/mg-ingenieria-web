@@ -96,7 +96,7 @@ Después de cualquier cambio, regenera la versión de un solo archivo con `pytho
 ### Qué precios están publicados y cuáles no
 
 El cotizador usa los **precios al cliente** de la tabla vigente del sistema de cotizaciones
-de la oficina (diciembre 2026) para proyectos habitacionales y ampliaciones, más dos
+de la oficina (diciembre 2026), netos + IVA, para proyectos habitacionales y ampliaciones, más dos
 adicionales (especificaciones técnicas y cubicación de materiales). Cada precio es el valor
 en el tope del tramo, con planos en AutoCAD incluidos, neto y para 1 piso. Entre un tope y
 el siguiente el valor se interpola en línea recta, igual que en el sistema, así no hay

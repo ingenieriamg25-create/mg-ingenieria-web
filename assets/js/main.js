@@ -307,7 +307,7 @@ function calcular() {
 
   qMin.textContent = clp(min);
   qMax.textContent = clp(max);
-  qUf.textContent  = `Equivalente a ${enUf(min)} – ${enUf(max)} UF aprox.`;
+  qUf.textContent  = `Equivalente a ${enUf(min)} – ${enUf(max)} UF aprox., + IVA`;
 }
 
 [qTipo, qMat, qM2, qEett, qCub].forEach(el => {
