@@ -25,7 +25,8 @@ mg-ingenieria.html               Versión de un solo archivo, para abrir sin int
 
 ## Secciones
 
-1. **Portada** — "Ingeniería que sostiene tus ideas", con un sketch estructural que se
+1. **Portada** — "Ingeniería estructural para la obra", dirigida a constructoras e
+   industria, con un sketch estructural que se
    dibuja solo siguiendo el orden real de obra: terreno, zapatas, pilares, vigas y losa,
    segundo nivel, cubierta y por último las cotas
 2. **Valores** — Precisión · Seguridad · Experiencia · Compromiso
