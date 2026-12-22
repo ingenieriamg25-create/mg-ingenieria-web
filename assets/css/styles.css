@@ -91,7 +91,7 @@ ul{margin:0;padding:0;list-style:none}
 .brand-mark{flex:none;height:52px;width:auto}
 .brand-text{display:flex;flex-direction:column;line-height:1;white-space:nowrap}
 .brand-name{color:#fff;font-weight:600;font-size:.95rem;letter-spacing:.34em}
-.brand-tag{color:var(--gold-300);font-size:.53rem;letter-spacing:.24em;text-transform:uppercase;margin-top:5px}
+.brand-tag{color:var(--gold-300);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;margin-top:5px}
 
 .nav ul{display:flex;align-items:center;gap:.25rem}
 .nav a{
@@ -139,7 +139,7 @@ ul{margin:0;padding:0;list-style:none}
 
 .eyebrow{
   display:flex;align-items:center;gap:.7rem;margin:0 0 1.1rem;
-  font-size:.73rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-300);
+  font-size:.78rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-300);
 }
 .eyebrow.center{justify-content:center;color:var(--gold)}
 .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(200,149,47,.25)}
@@ -393,7 +393,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .contact-card .ico-fill{fill:var(--gold);stroke:none}
 .contact-card h3{font-size:.82rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-300);margin-bottom:.15rem}
 .contact-card p{color:#fff;font-weight:600;margin:0;font-size:.95rem;overflow-wrap:anywhere;hyphens:none}
-.contact-go{margin-top:.6rem;font-size:.78rem;color:rgba(255,255,255,.55)}
+.contact-go{margin-top:.6rem;font-size:.84rem;color:rgba(255,255,255,.62)}
 /* Tarjeta de correo: no todos tienen un programa de correo configurado,
    así que se ofrece también Gmail en el navegador y copiar la dirección */
 .contact-card-mail{position:relative}
@@ -442,8 +442,8 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
   .hero-inner{grid-template-columns:1fr;text-align:center}
   .hero .eyebrow,.hero-actions,.hero-stats{justify-content:center}
   .lead{margin-inline:auto}
-  .hero-art{order:-1;margin-bottom:1rem}
-  .blueprint{width:min(100%,300px)}
+  .hero-art{order:0;margin-top:2.4rem}
+  .blueprint{width:min(100%,320px)}
   .values-grid{grid-template-columns:1fr 1fr;gap:2rem 0}
   .value{border-left:0;padding-inline:1rem}
   .cards,.steps,.contact-grid{grid-template-columns:1fr 1fr}
@@ -502,7 +502,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .proj-rev .proj-media{order:2}
 .proj-media{position:relative}
 .proj-tabs{display:flex;gap:.3rem;margin-bottom:.6rem}
-.proj-tab{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.45rem .8rem;border-radius:4px;color:var(--navy-700);background:#fff;border:1px solid #d5dce6}
+.proj-tab{font-size:.76rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.45rem .8rem;border-radius:4px;color:var(--navy-700);background:#fff;border:1px solid #d5dce6}
 .proj-tab.is-on{background:var(--navy-800);color:#fff;border-color:var(--navy-800)}
 .proj-stage{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#dfe4ea;
   box-shadow:0 24px 48px -20px rgba(6,21,48,.45);outline:1px solid rgba(6,21,48,.08)}
@@ -516,7 +516,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .proj-play svg{width:18px;height:18px;fill:none;stroke:var(--gold-300);stroke-width:1.6;stroke-linejoin:round}
 .proj-full{display:inline-block;margin-top:.7rem;font-size:.82rem;font-weight:600;color:var(--navy-600);text-decoration:none}
 .proj-full:hover{color:var(--gold-600)}
-.proj-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-600);margin:0 0 .5rem}
+.proj-eyebrow{font-size:.76rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-600);margin:0 0 .5rem}
 .proj-info h3{font-size:clamp(1.4rem,2.6vw,1.9rem);font-weight:800;color:var(--navy-800);margin:0}
 .proj-lugar{display:flex;align-items:center;gap:.35rem;font-size:.9rem;color:#5b6676;margin:.45rem 0 1rem}
 .proj-lugar .pin{width:16px;height:16px;fill:none;stroke:var(--gold);stroke-width:1.8}
@@ -543,7 +543,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .about-mono{width:132px;height:132px;margin:0 auto 1.4rem;border-radius:50%;display:grid;place-items:center;
   background:radial-gradient(circle at 35% 30%,var(--navy-600),var(--navy-900));box-shadow:0 0 0 1px rgba(230,189,109,.45),0 0 0 8px rgba(230,189,109,.08)}
 .about-mono span{font-family:var(--serif);font-size:2.9rem;color:var(--gold-300);letter-spacing:.04em}
-.about-role{font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-300);margin:0 0 .4rem}
+.about-role{font-size:.76rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-300);margin:0 0 .4rem}
 .about-name{font-size:1.5rem!important;font-weight:800;margin:0 0 .6rem}
 .about-title{margin:0 0 .9rem;line-height:1.5;color:rgba(255,255,255,.85)}
 .about-uni{margin:0;padding-top:.9rem;border-top:1px solid rgba(255,255,255,.12);font-size:.88rem;color:rgba(255,255,255,.65)}
@@ -582,3 +582,11 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .legal-fecha{color:#7a8599;font-size:.88rem}
 .legal-volver{margin-top:2.6rem}
 .check a{text-decoration:underline;color:inherit}
+
+/* ───────── Página 404 ───────── */
+.page-404 .site-header{position:absolute;left:0;right:0;background:transparent;box-shadow:none}
+.err404{min-height:100vh;display:flex;align-items:center;text-align:center}
+.err404-inner{position:relative;padding-block:8rem 4rem}
+.err404 h1{font-size:clamp(2.4rem,6vw,4rem);margin:.4rem 0 1.2rem}
+.err404 .lead{margin-inline:auto;max-width:560px}
+.err404 .hero-actions{justify-content:center}
