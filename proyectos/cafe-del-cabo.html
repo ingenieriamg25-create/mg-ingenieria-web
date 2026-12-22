@@ -1,0 +1,1146 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Café del Cabo · Modelo estructural · MG Ingeniería</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: ventana tipo software BIM — barra de título, paletas acopladas a la izquierda (Propiedades, Navegador, Visibilidad), vista 3D con ViewCube y barra de control de vista */
+:root{
+  --bg:#e9ebee; --panel:#f5f6f7; --panel-h:#dde2e8; --ink:#1f2328; --muted:#5f6873; --line:#c5cbd2;
+  --accent:#0a7cc1; --accent-ink:#ffffff; --sel:#cfe6f7; --title:#2b3440; --title-ink:#e8edf2;
+  --f-ui:'Segoe UI','Open Sans',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1c2027; --panel:#262b33; --panel-h:#323943; --ink:#e4e8ed; --muted:#9aa4b0; --line:#3c444f;
+  --accent:#3aa0e0; --accent-ink:#0e1418; --sel:#24425a; --title:#14181d; --title-ink:#dfe5ec; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c2027; --panel:#262b33; --panel-h:#323943; --ink:#e4e8ed; --muted:#9aa4b0; --line:#3c444f;
+  --accent:#3aa0e0; --accent-ink:#0e1418; --sel:#24425a; --title:#14181d; --title-ink:#dfe5ec; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:12.5px;overflow:hidden}
+.app{position:fixed;inset:0;display:grid;grid-template-columns:290px minmax(0,1fr);grid-template-rows:30px minmax(0,1fr);
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.titlebar{grid-column:1/-1;background:var(--title);color:var(--title-ink);display:flex;align-items:center;gap:12px;padding-inline:12px;font-size:12.5px;min-width:0}
+.titlebar b{font-weight:600}
+.titlebar .tab{background:var(--panel);color:var(--ink);padding:5px 14px;border-radius:3px 3px 0 0;align-self:flex-end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titlebar .sp{flex:1}
+#menuBtn{display:none}
+aside{background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px;min-width:0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:2px}
+summary{background:var(--panel-h);padding:5px 8px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▾";color:var(--muted)}
+details:not([open]) summary::after{content:"▸"}
+.pal{padding:6px 8px}
+.ptype{display:flex;gap:8px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ptype .ic{width:30px;height:30px;border:1px solid var(--line);background:linear-gradient(135deg,var(--panel-h),var(--panel));flex:none;display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.ptype b{display:block;font-size:13px}
+.ptype span{color:var(--muted)}
+.props{width:100%;border-collapse:collapse}
+.props th{text-align:left;background:var(--panel-h);font-weight:600;padding:3px 8px;font-size:11.5px}
+.props td{padding:3px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.props td:first-child{color:var(--muted);width:42%}
+.props td:last-child{overflow-wrap:anywhere}
+.tree{list-style:none;margin:0;padding:0}
+.tree li{padding:1px 0}
+.tree .grp{font-weight:600;padding:4px 2px 2px;color:var(--muted)}
+.tree button{all:unset;display:block;width:100%;box-sizing:border-box;padding:3px 6px 3px 20px;cursor:pointer;border-radius:2px}
+.tree button:hover{background:var(--panel-h)}
+.tree button[aria-pressed="true"]{background:var(--sel);font-weight:600}
+.tree button:focus-visible{outline:2px solid var(--accent)}
+.layer{display:grid;grid-template-columns:16px 1fr;gap:6px;align-items:center;padding:3px 2px;cursor:pointer}
+.layer input{margin:0;accent-color:var(--accent)}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:6px}
+.slider output{color:var(--muted);font-variant-numeric:tabular-nums}
+.slider input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.qto{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.qto td{padding:3px 0;border-bottom:1px solid var(--line)}
+.qto td.n{text-align:right;white-space:nowrap;padding-left:8px}
+.qto tr.tot td{font-weight:700;border-bottom:2px solid var(--ink)}
+.notes{margin:0;padding-left:16px;color:var(--muted);line-height:1.45}
+.notes li{margin-bottom:3px}
+main{position:relative;min-width:0;overflow:hidden;border-left:1px solid var(--line)}
+#view{position:absolute;inset:0 0 28px 0}
+#view canvas{display:block;touch-action:none}
+#viewcube{position:absolute;top:8px;right:8px;width:120px;height:120px;cursor:pointer}
+#home{position:absolute;top:10px;right:122px;width:24px;height:24px;padding:0;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:3px;cursor:pointer;font-size:13px;line-height:1}
+.vcbar{position:absolute;left:0;right:0;bottom:0;height:28px;background:var(--panel);border-top:1px solid var(--line);display:flex;align-items:center;gap:2px;padding-inline:8px;overflow-x:auto;white-space:nowrap}
+.vcbar .sc{padding:0 10px 0 2px;border-right:1px solid var(--line);margin-right:4px;color:var(--muted)}
+.vcbar button{font:inherit;border:1px solid transparent;background:transparent;color:var(--ink);padding:2px 8px;border-radius:2px;cursor:pointer}
+.vcbar button:hover{border-color:var(--line)}
+.vcbar button[aria-pressed="true"]{background:var(--sel);border-color:var(--accent)}
+.vcbar .sep{width:1px;height:16px;background:var(--line);margin-inline:4px}
+.vcbar .hint{margin-left:auto;color:var(--muted);padding-left:12px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{position:absolute;left:0;right:0;bottom:0;height:60%;z-index:5;border-top:1px solid var(--line);transform:translateY(100%);transition:transform .25s ease;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  aside.open{transform:none}
+  #menuBtn{display:block;font:inherit;background:var(--accent);color:var(--accent-ink);border:0;border-radius:3px;padding:3px 10px;cursor:pointer}
+  .titlebar .tab{display:none}
+  #viewcube{width:96px;height:96px}
+  #home{right:98px}
+  .vcbar .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){aside{transition:none}}
+</style>
+
+<style id="mg-poster">html.poster .mg-chip,html.poster .vcbar,html.poster #viewcube,html.poster #home,html.poster .hud,html.poster .controls,html.poster .hint{display:none!important}html.poster #view{inset:0!important}</style>
+<script>if(location.hash==='#poster')document.documentElement.classList.add('poster')</script>
+<style id="mg-embed">
+.mg-chip{position:absolute;left:14px;top:14px;z-index:6;background:rgba(6,21,48,.88);color:#fff;padding:9px 14px;border-left:3px solid #c8952f;font-family:Montserrat,'Segoe UI',Arial,sans-serif;pointer-events:none;max-width:calc(100% - 160px)}
+.mg-chip b{display:block;font-size:14px;letter-spacing:.02em}.mg-chip span{display:block;font-size:11px;color:#e6bd6d;margin-top:2px;letter-spacing:.06em;text-transform:uppercase}
+
+.app{grid-template-columns:1fr!important;grid-template-rows:1fr!important}
+.titlebar,aside,#menuBtn{display:none!important}
+main{border-left:0!important;grid-column:1/-1}
+.vcbar .sc,.vcbar .hint,#styles [data-s="oculta"],#styles [data-s="alambre"]{display:none!important}
+</style>
+<div class="app">
+  <div class="titlebar">
+    <b>Café Cabo</b><span class="tab" id="tabName">Vista 3D: {3D}</span><span class="sp"></span>
+    <button id="menuBtn" aria-controls="side" aria-expanded="false">Paletas</button>
+  </div>
+
+  <aside id="side">
+    <details open>
+      <summary>Propiedades</summary>
+      <div id="props">
+        <div class="ptype"><div class="ic">3D</div><div><b>Vista 3D</b><span>Ningún elemento seleccionado</span></div></div>
+        <div class="pal" style="color:var(--muted)">Haz clic en un elemento del modelo para ver sus propiedades.</div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Navegador de proyectos</summary>
+      <div class="pal">
+        <ul class="tree" id="views">
+          <li class="grp">Vistas 3D</li>
+          <li><button data-v="iso" aria-pressed="true">{3D}</button></li>
+          <li><button data-v="fund">3D Fundaciones</button></li>
+          <li><button data-v="fundc">3D Fundación esquina 1A-2D</button></li>
+          <li><button data-v="base">3D Detalle placa base y pernos</button></li>
+          <li><button data-v="gusb">3D Detalle cartela de base</button></li>
+          <li><button data-v="gus">3D Detalle arriostramiento</button></li>
+          <li><button data-v="cruce">3D Detalle cruce de diagonales</button></li>
+          <li><button data-v="gust">3D Detalle cartela de techo</button></li>
+          <li><button data-v="cercha">3D Detalle cercha</button></li>
+          <li class="grp">Planos de planta</li>
+          <li><button data-v="planta">Planta estructura</button></li>
+          <li class="grp">Alzados</li>
+          <li><button data-v="e2d">Alzado eje 2D</button></li>
+          <li><button data-v="e1a">Alzado eje 1A</button></li>
+        </ul>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Visibilidad / Gráficos</summary>
+      <div class="pal" id="layers"></div>
+    </details>
+
+    <details>
+      <summary>Caja de sección</summary>
+      <div class="pal">
+        <div class="slider"><label for="cutX">Límite longitudinal (X)</label><output id="cutXo">sin corte</output>
+          <input type="range" id="cutX" min="-0.5" max="14.6" step="0.05" value="14.6"></div>
+        <div class="slider"><label for="cutY">Límite superior (cota)</label><output id="cutYo">sin corte</output>
+          <input type="range" id="cutY" min="-0.9" max="4.0" step="0.01" value="4.0"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>Tabla de planificación</summary>
+      <div class="pal"><table class="qto" id="qto"></table></div>
+    </details>
+
+    
+  </aside>
+
+  <main>
+    <div id="view"></div><div class="mg-chip"><b>Café del Cabo</b><span>Ampliación comercial en acero · Viña del Mar</span></div>
+    <button id="home" title="Vista inicial" aria-label="Vista inicial">⌂</button>
+    <div id="viewcube" role="img" aria-label="ViewCube: haz clic en una cara para orientar la vista"></div>
+    <div class="vcbar">
+      <span class="sc">1 : 50</span>
+      <span id="styles">
+        <button data-s="realista" aria-pressed="true">Realista</button>
+        <button data-s="sombreado">Sombreado</button>
+        <button data-s="perfil">Colores por perfil</button>
+        <button data-s="oculta">Línea oculta</button>
+        <button data-s="alambre">Alambre</button>
+      </span>
+      <span class="sep"></span>
+      <button id="shadowBtn" aria-pressed="true">Sombras</button>
+      <button id="xrayBtn" aria-pressed="false">Hormigón transparente</button>
+      <span class="hint">Arrastrar: órbita · Rueda: zoom · Botón derecho: encuadre</span>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ================= Escena ================= */
+const host = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+host.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(34, 1, 0.02, 250);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.1;
+
+const hemi = new THREE.HemisphereLight(0xdfeaf5, 0x6b6257, 0.35); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1df, 2.1);
+sun.position.set(-7, 15, 10); sun.target.position.set(7.0, 0, -1.9);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, {left:-11, right:11, top:11, bottom:-11, near:1, far:45});
+sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.01; sun.shadow.radius = 2;
+scene.add(sun, sun.target);
+const fill = new THREE.DirectionalLight(0xd6e4ff, 0.25); fill.position.set(16, 6, -12); scene.add(fill);
+
+/* Entorno de iluminación (cielo) para reflejos realistas en el acero */
+{
+  const pm = new THREE.PMREMGenerator(renderer);
+  const env = new THREE.Scene();
+  const g = new THREE.SphereGeometry(50, 48, 24), col = [], p = g.attributes.position;
+  const top = new THREE.Color(0x6f9fd8), hor = new THREE.Color(0xf4f6f8), gnd = new THREE.Color(0x5d554b);
+  for (let i = 0; i < p.count; i++){
+    const y = p.getY(i) / 50, c = y > 0 ? hor.clone().lerp(top, Math.pow(y, .6)) : hor.clone().lerp(gnd, Math.min(1, -y * 4));
+    col.push(c.r, c.g, c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  env.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({side:THREE.BackSide, vertexColors:true})));
+  const disk = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 8), new THREE.MeshBasicMaterial({color:0xffffff}));
+  disk.material.color.multiplyScalar(18); disk.position.set(-20, 38, 25); env.add(disk);
+  scene.environment = pm.fromScene(env, 0.03).texture;
+  pm.dispose();
+}
+
+/* ================= Coordenadas ================= */
+// Plano: X longitudinal (1A→7A), Y transversal (2D→D), Z cota. Three: x=X, y=Z, z=-Y
+const V = (X, Y, Z) => new THREE.Vector3(X, Z, -Y);
+const X = {'1A':0, a:2.15, '2A':3.10, b:5.575, c:8.02, '5A':10.46, '6A':12.11, '7A':14.02};   // 2150·950·2475·4885·1650·1910 = 14020
+const Y = {'2D':0, '1D':2.39, 'D':3.445, 'E':3.79};   // 2390 + 1055 + 345 (planta techumbre y elevación 1A/7A)
+const NP = -0.10, TOPV = 2.95, STEEL = 7850;          // N.P. −0,10 (nivel pedestal) · N.A.C. +2,95           // N.A.C. / N.S. +2,95
+const SF = -1.00, ZTOP = -0.60;            // S.F. −1,00 y cara superior de zapata (400)
+const VF_TOP = NP, VF_BOT = NP - 0.40;     // viga de fundación 20/40 (corte A)
+
+/* ================= Capas ================= */
+const G = {};
+const LAYERS = [
+  ['acero','Armazón estructural (columnas y vigas)', true],
+  ['arriostres','Arriostramientos', true],
+  ['cerchas','Cerchas y costaneras', true],
+  ['cubierta','Cubierta', false],
+  ['conexiones','Conexiones (placas y cartelas)', true],
+  ['pernos','Pernos de anclaje', true],
+  ['hormigon','Fundaciones estructurales', true],
+  ['armaduras','Armadura estructural', true],
+  ['terreno','Terreno y excavación', false],
+];
+LAYERS.forEach(([k]) => { G[k] = new THREE.Group(); scene.add(G[k]); });
+
+/* ================= Materiales ================= */
+const std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({color:c, metalness:.08, roughness:.75}, o||{}));
+const M = {
+  colA:std(0x8c9196), colB:std(0x8c9196), brace:std(0x99a0a6), cercha:std(0xb9bec3), purlin:std(0xa6acb1),
+  plate:std(0x6b7177), bolt:std(0x3b3e42), conc:std(0xc6c5c0, {roughness:.95}), lean:std(0x9c9b96, {roughness:1}),
+  rebar:std(0xa63b26, {roughness:.6}),
+  soil:std(0x8a6d4b, {roughness:1, transparent:true, opacity:.5, depthWrite:false}),
+  roof:std(0x9db3c4, {transparent:true, opacity:.3, side:THREE.DoubleSide, depthWrite:false}),
+};
+/* Texturas procedurales (sin archivos externos) */
+function canvasTex(S, draw){
+  const c = document.createElement('canvas'); c.width = c.height = S;
+  draw(c.getContext('2d'), S);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+function grain(g, S, n, amp, size){
+  for (let i = 0; i < n; i++){
+    const v = rnd(-1, 1), l = v > 0 ? 255 : 0;
+    g.fillStyle = `rgba(${l},${l},${l},${Math.abs(v) * amp})`;
+    const r = rnd(.5, size); g.fillRect(rnd(0, S), rnd(0, S), r, r);
+  }
+}
+function blotches(g, S, n, rMax, amp){
+  for (let i = 0; i < n; i++){
+    const x = rnd(0, S), y = rnd(0, S), r = rnd(rMax * .3, rMax), l = Math.random() < .5 ? 0 : 255;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(${l},${l},${l},${amp})`); gr.addColorStop(1, `rgba(${l},${l},${l},0)`);
+    g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+}
+const TEX = {
+  conc: canvasTex(512, (g, S) => { g.fillStyle = '#fff'; g.fillRect(0,0,S,S); blotches(g, S, 60, 90, .07); grain(g, S, 26000, .10, 2);
+          for (let i = 0; i < 900; i++){ g.fillStyle = `rgba(40,40,40,${rnd(.15,.45)})`; g.beginPath(); g.arc(rnd(0,S), rnd(0,S), rnd(.4,1.6), 0, 7); g.fill(); } }),
+  steel: canvasTex(256, (g, S) => { g.fillStyle = '#fff'; g.fillRect(0,0,S,S);
+          for (let i = 0; i < 900; i++){ const l = Math.random() < .5 ? 0 : 255; g.fillStyle = `rgba(${l},${l},${l},${rnd(.006,.025)})`; g.fillRect(rnd(0,S), 0, rnd(.5,1.5), S); }
+          blotches(g, S, 18, 70, .035); }),
+  galv:  canvasTex(256, (g, S) => { g.fillStyle = '#fff'; g.fillRect(0,0,S,S);
+          for (let i = 0; i < 260; i++){ const l = Math.random() < .5 ? 0 : 255; g.fillStyle = `rgba(${l},${l},${l},${rnd(.03,.10)})`;
+            g.beginPath(); const x = rnd(0,S), y = rnd(0,S); g.moveTo(x, y); for (let k = 0; k < 5; k++) g.lineTo(x + rnd(-14,14), y + rnd(-14,14)); g.fill(); }
+          grain(g, S, 5000, .05, 1.5); }),
+  grass: canvasTex(512, (g, S) => { g.fillStyle = '#6d8a45'; g.fillRect(0,0,S,S); blotches(g, S, 80, 70, .10);
+          const cs = ['#5b7a36','#86a35a','#4d6b2e','#9bb06a','#7a8f4a'];
+          for (let i = 0; i < 30000; i++){ g.fillStyle = cs[i % 5]; g.globalAlpha = rnd(.3,.8); g.fillRect(rnd(0,S), rnd(0,S), 1, rnd(1,3)); } g.globalAlpha = 1; }),
+  soil:  canvasTex(512, (g, S) => { g.fillStyle = '#7a5f45'; g.fillRect(0,0,S,S); blotches(g, S, 70, 80, .12); grain(g, S, 30000, .18, 2.2);
+          for (let i = 0; i < 500; i++){ const v = rnd(70,170); g.fillStyle = `rgba(${v|0},${v*.82|0},${v*.64|0},.7)`; g.beginPath(); g.arc(rnd(0,S), rnd(0,S), rnd(1,3.5), 0, 7); g.fill(); } }),
+  gravel:canvasTex(512, (g, S) => { g.fillStyle = '#8b8378'; g.fillRect(0,0,S,S);
+          for (let i = 0; i < 5000; i++){ const v = rnd(90,200)|0; g.fillStyle = `rgb(${v},${v-6},${v-14})`; g.beginPath(); g.ellipse(rnd(0,S), rnd(0,S), rnd(1,4), rnd(1,3), rnd(0,3), 0, 7); g.fill(); } }),
+};
+TEX.ribs = canvasTex(64, (g, S) => {   // resaltes de barra A630 (mapa de relieve)
+  g.fillStyle = '#808080'; g.fillRect(0,0,S,S);
+  g.strokeStyle = '#f0f0f0'; g.lineWidth = 9;
+  for (let k = -1; k <= 1; k++){ g.beginPath(); g.moveTo(0, S*.5 + k*S - S*.18); g.lineTo(S, S*.5 + k*S + S*.18); g.stroke(); }
+  g.fillStyle = '#e0e0e0'; g.fillRect(S*.47, 0, S*.06, S);           // nervio longitudinal
+});
+TEX.ribs.encoding = THREE.LinearEncoding;
+TEX.weld = canvasTex(64, (g, S) => {   // cordón de soldadura: ondas
+  g.fillStyle = '#9a9a9a'; g.fillRect(0,0,S,S);
+  for (let k = 0; k < 4; k++){ g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 6; g.beginPath(); g.ellipse(S/2, k*S/4 + 4, S*.62, S*.16, 0, 0, Math.PI); g.stroke(); }
+  grain(g, S, 400, .2, 1.5);
+});
+TEX.grass.repeat.set(0.25, 0.25); TEX.soil.repeat.set(0.6, 0.6); TEX.gravel.repeat.set(0.5, 0.5);
+const REAL = {
+  colA:{c:0x8a9197, m:.6, r:.40, map:TEX.steel}, colB:{c:0x8a9197, m:.6, r:.40, map:TEX.steel},
+  brace:{c:0x959ca2, m:.6, r:.40, map:TEX.steel},
+  cercha:{c:0xb4b9bd, m:.7, r:.38, map:TEX.galv}, purlin:{c:0xaab0b4, m:.7, r:.38, map:TEX.galv},
+  plate:{c:0x7b8288, m:.6, r:.42, map:TEX.steel}, bolt:{c:0x5a5e62, m:.85, r:.32},
+  conc:{c:0xb4b1a9, m:0, r:.93, map:TEX.conc}, lean:{c:0x948f86, m:0, r:1, map:TEX.conc},
+  rebar:{c:0x6a4a3a, m:.55, r:.55},
+  weld:{c:0x666a6e, m:.6, r:.5, map:TEX.weld},
+};
+M.conc.userData.worldUV = M.lean.userData.worldUV = true;
+M.weld = std(0x666a6e, {side:THREE.DoubleSide});
+// UV a lo largo de cada instancia escalado por su largo real (nervios y ondas a distancia constante)
+function lengthUV(mat, perMeter){
+  mat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <uv_vertex>',
+    '#include <uv_vertex>\n#ifdef USE_INSTANCING\n  vUv.y *= length(instanceMatrix[2].xyz) * ' + perMeter.toFixed(1) + ';\n#endif'); };
+  mat.customProgramCacheKey = () => 'len' + perMeter;
+}
+M.rebar.bumpMap = TEX.ribs; M.rebar.bumpScale = 0.7; lengthUV(M.rebar, 110);
+M.weld.bumpMap = TEX.weld; M.weld.bumpScale = 0.6; lengthUV(M.weld, 60);
+const STYLES = {
+  realista: Object.fromEntries(Object.entries(REAL).map(([k,v]) => [k, v.c])),
+  sombreado:{colA:0x8c9196, colB:0x8c9196, brace:0x99a0a6, cercha:0xb9bec3, purlin:0xa6acb1, plate:0x6b7177, bolt:0x3b3e42, conc:0xc6c5c0, lean:0x9c9b96, rebar:0xa63b26, weld:0x5a5f64},
+  perfil:   {colA:0x3c8f3c, colB:0x2c4fbf, brace:0xd5c13a, cercha:0xe08f86, purlin:0xa978bd, plate:0x56606a, bolt:0x2f3438, conc:0xc6c5c0, lean:0x9c9b96, rebar:0xa63b26, weld:0x3f454b},
+};
+M.roof.color.convertSRGBToLinear();
+const edgeMat = new THREE.LineBasicMaterial({color:0x000000, transparent:true, opacity:.8});
+const hlMat = new THREE.MeshBasicMaterial({color:0x2a6cf0, transparent:true, opacity:.55, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2, depthWrite:false});
+
+/* ================= Geometrías ================= */
+function extr(shape, depth, seg){ const g = new THREE.ExtrudeGeometry(shape, {depth:depth||1, bevelEnabled:false, curveSegments:seg||1}); g.translate(0,0,-(depth||1)/2); return g; }
+function rrect(p, w, h, r){
+  const x = -w/2, y = -h/2;
+  p.moveTo(x+r, y); p.lineTo(x+w-r, y); p.absarc(x+w-r, y+r, r, -Math.PI/2, 0, false);
+  p.lineTo(x+w, y+h-r); p.absarc(x+w-r, y+h-r, r, 0, Math.PI/2, false);
+  p.lineTo(x+r, y+h); p.absarc(x+r, y+h-r, r, Math.PI/2, Math.PI, false);
+  p.lineTo(x, y+r); p.absarc(x+r, y+r, r, Math.PI, 1.5*Math.PI, false);
+}
+function poly(pts){ const s = new THREE.Shape(); pts.forEach((p,i)=> i ? s.lineTo(p[0],p[1]) : s.moveTo(p[0],p[1])); s.closePath(); return s; }
+function rhs(b, h, t){   // tubo rectangular conformado en frío: radio exterior 2t, interior t
+  const s = new THREE.Shape(); rrect(s, b, h, 2*t);
+  const p = new THREE.Path(); rrect(p, b-2*t, h-2*t, t);
+  s.holes.push(p); return extr(s, 1, 3);
+}
+function cLip(H, B, L, t){ const a=H/2, b=B/2;
+  return extr(poly([[-a,-b],[a,-b],[a,b],[a-L,b],[a-L,b-t],[a-t,b-t],[a-t,-b+t],[-a+t,-b+t],[-a+t,b-t],[-a+L,b-t],[-a+L,b],[-a,b]])); }
+const rhsArea = (b,h,t) => b*h - (b-2*t)*(h-2*t);
+const PROF = {
+  T200c:{name:'TUB 200×100×3', g:rhs(.20,.10,.003), A:rhsArea(.2,.1,.003)},
+  T200v:{name:'TUB 200×100×3', g:rhs(.10,.20,.003), A:rhsArea(.2,.1,.003)},
+  T100: {name:'TUB 100×100×3', g:rhs(.10,.10,.003), A:rhsArea(.1,.1,.003)},
+  T50:  {name:'TUB 50×50×3',   g:rhs(.05,.05,.003), A:rhsArea(.05,.05,.003)},
+  C90:  {name:'C 90×38×8×0,85', g:cLip(.09,.038,.008,.0012), A:(.09+2*.038+2*.008)*.00085},
+  PUR:  {name:'Costanera 40×40×0,85', g:rhs(.04,.04,.0012), A:4*.04*.00085},
+};
+// Cartela tipo PL-17: 220 (a lo largo de viga/placa) × 250 (a lo largo de columna), despunte 77×64 en la esquina libre, e = 10 mm
+const GU = 0.220, GV = 0.250, GCU = 0.077, GCV = 0.064, GUS_T = 0.010;
+const gusGeom = extr(poly([[0,0],[GU,0],[GU,GV-GCV],[GU-GCU,GV],[0,GV]]), GUS_T);
+// Placa de empalme en el cruce (detalle 6, PL-13 a PL-18): nace en la cara de la diagonal continua
+// y sigue el eje de la diagonal interrumpida; 190 × 100 mm con despuntes de 25 mm en el extremo libre
+// Placa de cruce (detalle 6, PL-06 / PL-13 a PL-18): una sola placa apoyada en la cara posterior de las tres piezas,
+// a lo largo de la diagonal interrumpida; 420 × 80 mm con extremos despuntados 20 mm
+const CRL = 0.21, CRW = 0.04, CRC = 0.02;
+const crossGeom = extr(poly([[-CRL+CRC,-CRW],[CRL-CRC,-CRW],[CRL,-CRW+CRC],[CRL,CRW-CRC],[CRL-CRC,CRW],[-CRL+CRC,CRW],[-CRL,CRW-CRC],[-CRL,-CRW+CRC]]), GUS_T);
+// Placas base con perforaciones φ9/16": PL-15 300×200 (6 pernos) y PL-16 200×200 (4 pernos)
+function basePlate(a, b, holes){
+  const s = poly([[-a/2,-b/2],[a/2,-b/2],[a/2,b/2],[-a/2,b/2]]);
+  holes.forEach(([hx,hy]) => { const p = new THREE.Path(); p.absarc(hx, hy, 0.00715, 0, Math.PI*2, true); s.holes.push(p); });
+  const g = new THREE.ExtrudeGeometry(s, {depth:0.010, bevelEnabled:false, curveSegments:10});
+  g.rotateX(-Math.PI/2); return g;   // espesor hacia arriba (y), a en X, b en Z
+}
+const BP = {
+  A:{name:'PL-15', a:.30, b:.20, bolts:[[-.12,-.07],[0,-.07],[.12,-.07],[-.12,.07],[0,.07],[.12,.07]]},
+  B:{name:'PL-16', a:.20, b:.20, bolts:[[-.07,-.07],[.07,-.07],[-.07,.07],[.07,.07]]},
+};
+BP.A.g = basePlate(BP.A.a, BP.A.b, BP.A.bolts); BP.B.g = basePlate(BP.B.a, BP.B.b, BP.B.bolts);
+const edgeCache = new Map();
+const edgesOf = g => { if (!edgeCache.has(g)) edgeCache.set(g, new THREE.EdgesGeometry(g, 25)); return edgeCache.get(g); };
+const unitBox = new THREE.BoxGeometry(1,1,1);
+const unitCyl = new THREE.CylinderGeometry(1,1,1,12,1); unitCyl.rotateX(Math.PI/2);
+const unitHex = new THREE.CylinderGeometry(1,1,1,6,1); unitHex.rotateX(Math.PI/2);
+const unitSph = new THREE.SphereGeometry(1, 10, 8);
+
+/* ================= Registro y cubicación ================= */
+const pickables = [];
+const qto = {};
+const tally = (cat, n, L, kg, unit) => { const q = qto[cat] || (qto[cat] = {n:0, L:0, kg:0, unit}); q.n += n; q.L += L; q.kg += kg; };
+const f = (v, d=2) => v.toLocaleString('es-CL', {minimumFractionDigits:d, maximumFractionDigits:d});
+const mm = v => Math.round(v*1000).toLocaleString('es-CL') + ' mm';
+
+function info(cat, type, sections){ return {cat, type, sections}; }
+function orientUp(d){ return Math.abs(d.y)/d.length() > 0.98 ? new THREE.Vector3(0,0,1) : new THREE.Vector3(0,1,0); }
+function withEdges(m, g){ m.add(new THREE.LineSegments(edgesOf(g), edgeMat)); return m; }
+
+function member(p1, p2, prof, mat, group, cat, mark, extra, up, qcat){
+  const d = p2.clone().sub(p1), L = d.length();
+  const m = withEdges(new THREE.Mesh(prof.g, mat), prof.g);
+  m.position.copy(p1).add(p2).multiplyScalar(.5);
+  m.up.copy(up || orientUp(d)); m.lookAt(p2); m.scale.z = L;
+  m.castShadow = m.receiveShadow = true;
+  const kg = prof.A * L * STEEL;
+  m.userData = info(cat, prof.name, [
+    ['Datos de identidad', [['Marca', mark], ['Material estructural', mat===M.cercha||mat===M.purlin ? 'Acero galv. ASTM A653' : 'Acero ASTM A36'], ...(extra||[])]],
+    ['Dimensiones', [['Longitud', mm(L)], ['Peso aprox.', f(kg,1) + ' kg']]],
+  ]);
+  group.add(m); pickables.push(m);
+  tally(qcat || prof.name, 1, L, kg, 'm');
+  return m;
+}
+function worldBox(sx, sy, sz, tile){
+  const g = new THREE.BoxGeometry(sx, sy, sz), uv = g.attributes.uv;
+  const dims = [[sz,sy],[sz,sy],[sx,sz],[sx,sz],[sx,sy],[sx,sy]];   // +x −x +y −y +z −z
+  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++){ const i = f*4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / tile + f * .37, uv.getY(i) * dims[f][1] / tile + f * .21); }
+  return g;
+}
+function box(c, sx, sy, sz, mat, group, data, opt){
+  let m;
+  if (mat.userData.worldUV){ const g = worldBox(sx, sy, sz, 0.9); m = withEdges(new THREE.Mesh(g, mat), g); m.position.copy(c); }
+  else { m = withEdges(new THREE.Mesh(unitBox, mat), unitBox); m.position.copy(c); m.scale.set(sx, sy, sz); }
+  m.castShadow = !(opt && opt.noShadow); m.receiveShadow = true;
+  m.userData = data || {};
+  group.add(m); if (data) pickables.push(m);
+  return m;
+}
+function placed(geom, mat, group, origin, u, v, data){ // u = x local, v = y local
+  const n = new THREE.Vector3().crossVectors(u, v).normalize();
+  const m = withEdges(new THREE.Mesh(geom, mat), geom);
+  m.matrixAutoUpdate = false; m.matrix.makeBasis(u, v, n).setPosition(origin);
+  m.castShadow = m.receiveShadow = true; m.userData = data;
+  group.add(m); pickables.push(m); return m;
+}
+
+/* Instancias */
+const inst = {};
+const dummy = new THREE.Object3D();
+function pushInst(key, geom, mat, group, matrix, data){
+  const k = inst[key] || (inst[key] = {geom, mat, group, mats:[], infos:[]});
+  k.mats.push(matrix.clone()); k.infos.push(data);
+}
+// Cordón de soldadura filete: prisma triangular instanciado. p = raíz del filete, dir = eje del cordón,
+// nA / nB = direcciones de los dos catetos (sobre cada pieza soldada)
+const triGeom = new THREE.ExtrudeGeometry(poly([[0,0],[1,0],[0,1]]), {depth:1, bevelEnabled:false});
+const wM = new THREE.Matrix4();
+const weldInfo = info('Conexiones estructurales', 'Soldadura filete', [['Datos de identidad', [['Tipo', 'Filete, todo el contorno (TIP.)'], ['Electrodo', 'E70XX'], ['Cateto', '5 mm']]]]);
+function weld(p, dir, L, nA, nB, leg){
+  wM.makeBasis(nA.clone().multiplyScalar(leg || .005), nB.clone().multiplyScalar(leg || .005), dir.clone().multiplyScalar(L)).setPosition(p);
+  pushInst('weld', triGeom, M.weld, G.conexiones, wM, weldInfo);
+}
+// Contorno de un tubo contra una placa (cx, h, cz en mundo; hx, hz medias dimensiones; vert = +1 placa abajo, −1 placa arriba)
+function ringWeld(cx, h, cz, hx, hz, vert){
+  const ny = new THREE.Vector3(0, vert, 0);
+  [[1,0,hx,hz],[-1,0,hx,hz],[0,1,hz,hx],[0,-1,hz,hx]].forEach(([ax, az, hn, hl]) => {
+    const nrm = new THREE.Vector3(ax, 0, az), tan = new THREE.Vector3(az, 0, -ax);
+    const p = new THREE.Vector3(cx, h, cz).addScaledVector(nrm, hn).addScaledVector(tan, -hl);
+    weld(p, tan, 2*hl, nrm, ny);
+  });
+}
+function addInst(key, geom, mat, group, p1, p2, r, data){
+  const d = p2.clone().sub(p1), L = d.length();
+  dummy.position.copy(p1).add(p2).multiplyScalar(.5);
+  dummy.up.set(0,1,0); if (Math.abs(d.y)/L > 0.98) dummy.up.set(1,0,0);
+  dummy.lookAt(p2); dummy.scale.set(r, r, L); dummy.updateMatrix();
+  pushInst(key, geom, mat, group, dummy.matrix, data);
+  return L;
+}
+function buildInst(){
+  for (const key in inst){
+    const k = inst[key];
+    const im = new THREE.InstancedMesh(k.geom, k.mat, k.mats.length);
+    k.mats.forEach((mx,i) => im.setMatrixAt(i, mx));
+    im.instanceMatrix.needsUpdate = true;
+    im.userData.infos = k.infos; im.castShadow = false;
+    k.group.add(im); pickables.push(im);
+  }
+}
+const kgm = d => Math.PI*(d/2)*(d/2)*STEEL;
+const sphM = new THREE.Matrix4();
+function joint(p, dia, data){ sphM.makeScale(dia/2, dia/2, dia/2).setPosition(p); pushInst('rebarJ', unitSph, M.rebar, G.armaduras, sphM, data); }
+function bar(pts, dia, data, cat){ // polilínea de barra con dobleces redondeados
+  let L = 0;
+  for (let i=0;i<pts.length-1;i++) L += addInst('rebar', unitCyl, M.rebar, G.armaduras, pts[i], pts[i+1], dia/2, data);
+  for (let i=1;i<pts.length-1;i++) joint(pts[i], dia, data);
+  tally(cat || (dia > 0.01 ? 'Barras φ12' : 'Estribos φ8'), 1, L, L*kgm(dia), 'm');
+}
+function loop(c, u, v, a, b, dia, data){ // estribo cerrado
+  const P = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j]) => c.clone().addScaledVector(u, i*a).addScaledVector(v, j*b));
+  bar([P[0],P[1],P[2],P[3],P[0]], dia, data);
+  joint(P[0], dia, data);
+}
+
+/* ================= Columnas y fundaciones ================= */
+const COLS = [
+  // 6 columnas TUB200×100 con PL-15 y 9 columnas TUB100×100 con PL-16 (cantidades del plano: 6 + 9, 72 pernos)
+  ['1A','2D','A','N2'],['a','2D','B','N3'],['2A','2D','A','N3'],['b','2D','B','N2'],['5A','2D','A','N2'],['6A','2D','B','N3'],['7A','2D','A','N2'],
+  ['1A','1D','B','N3'],['2A','1D','B','N1'],['b','1D','B','N1'],['5A','1D','B','N1'],['6A','1D','B','N1'],['7A','1D','B','N3'],
+  ['1A','E','A','N4'],['7A','E','A','N4'],   // TUB-1 exterior, 345 más allá del eje D
+];
+const axisName = k => ({a:'1A-2A', b:'2A-5A', c:'2A-5A', E:'D+345'}[k] || k);
+const D16 = 0.016, D12 = 0.012;
+const FUND = {
+  N1:{ped:[.24,.24], zap:[.50,.50], bars:'4φ16',
+      pos:(a,b)=>[[-a,-b,D16],[a,-b,D16],[a,b,D16],[-a,b,D16]]},
+  N2:{ped:[.34,.24], zap:[.60,.60], bars:'6φ16 (3 + 3)',
+      pos:(a,b)=>[[-a,-b,D16],[0,-b,D16],[a,-b,D16],[-a,b,D16],[0,b,D16],[a,b,D16]]},
+  N3:{ped:[.34,.34], zap:[.50,.50], bars:'4φ16 + 4φ12', tieX:true, tieY:true,
+      pos:(a,b)=>[[-a,-b,D16],[a,-b,D16],[a,b,D16],[-a,b,D16],[0,-b,D12],[0,b,D12],[-a,0,D12],[a,0,D12]]},
+  N4:{ped:[.24,.34], zap:[.60,.50], bars:'6φ16 (2 + 2 + 2)', ecc:true, tieX:true,
+      pos:(a,b)=>[[-a,-b,D16],[a,-b,D16],[-a,0,D16],[a,0,D16],[-a,b,D16],[a,b,D16]]},
+};
+const peds = []; // para vigas de fundación
+const shortFeet = new Set();
+
+COLS.forEach(([xk, yk, t, fn], idx) => {
+  const x = X[xk], y = Y[yk], tag = `${axisName(xk)}-${yk}`;
+  const beamDepth = (xk==='1A' || xk==='7A' || yk!=='1D') ? 0.20 : 0.10;
+  const top = TOPV - beamDepth - 0.010;
+  const prof = t==='A' ? PROF.T200c : PROF.T100, rot = yk === 'E';
+  member(V(x,y,NP+0.010), V(x,y,top), prof, t==='A'? M.colA : M.colB, G.acero, 'Pilares estructurales', 'C-' + String(idx+1).padStart(2,'0'),
+    [['Ubicación', 'Eje ' + tag], ['Nivel base', 'N.P. −0,10'], ['Nivel superior', 'Bajo viga']], rot ? new THREE.Vector3(1,0,0) : new THREE.Vector3(0,0,1),
+    t==='A' ? 'Columnas TUB 200×100×3' : 'Columnas TUB 100×100×3');
+
+  // Soldadura de la columna a placa base y placa de tope (filete perimetral)
+  const hd = t==='A' ? (rot ? [.05,.10] : [.10,.05]) : [.05,.05];
+  ringWeld(x, NP+0.010, -y, hd[0], hd[1], 1);
+  ringWeld(x, top, -y, hd[0], hd[1], -1);
+
+  // Placa de tope
+  const cw = t==='A' ? (rot ? [.14,.24] : [.24,.14]) : [.14,.14];
+  box(V(x,y,top+0.005), cw[0], 0.010, cw[1], M.plate, G.conexiones,
+    info('Conexiones estructurales', 'Placa de tope', [['Datos de identidad', [['Placa', `PL e=10mm`], ['Dimensiones', `${mm(cw[0])} × ${mm(cw[1])}`], ['Unión', 'Soldadura filete perimetral'], ['Ubicación', 'Eje ' + tag]]]]));
+  // Placa base PL-15 / PL-16 con perforaciones φ9/16"
+  const P = BP[t];
+  const pb = withEdges(new THREE.Mesh(P.g, M.plate), P.g);
+  pb.position.copy(V(x,y,NP)); if (rot) pb.rotation.y = Math.PI/2; pb.castShadow = pb.receiveShadow = true;
+  pb.userData = info('Conexiones estructurales', `Placa base ${P.name}`, [['Datos de identidad', [['Placa', 'PL e=10mm'], ['Dimensiones', `${mm(P.a)} × ${mm(P.b)}`], ['Perforaciones', `${P.bolts.length} φ9/16"`], ['Pernos', `${P.bolts.length} φ1/2"`], ['Nivel', 'N.P. −0,10'], ['Ubicación', 'Eje ' + tag]]]]);
+  G.conexiones.add(pb); pickables.push(pb);
+  tally('Placas PL e=10mm', 2, 0, (P.a*P.b + cw[0]*cw[1])*0.010*STEEL, 'u');
+
+  // Pernos de anclaje φ1/2" (detalle): L=420, H.E.=300, 50 sobre placa, golilla cuadrada 70×70×10 y tuerca inferior
+  const bInfo = info('Anclajes estructurales', 'Perno de anclaje φ1/2"', [['Datos de identidad', [['Cantidad', `${P.bolts.length} en ${P.name}`], ['Diámetro', '12,7 mm (1/2")'], ['Calidad', 'F1554, ASTM-A36 (cubicación de pernos)'], ['Longitud', '420 mm'], ['Sobre placa base', '50 mm'], ['Empotramiento H.E.', '300 mm'], ['Superior', 'Golilla + 2 tuercas φ1/2"'], ['Inferior', 'Golilla cuadrada 70×70×10 + tuerca, pinchar en tres lados'], ['Ubicación', 'Eje ' + tag]]]]);
+  const sq = new THREE.Matrix4();
+  P.bolts.forEach(([bx0, bz0]) => {
+    const bx = rot ? bz0 : bx0, bz = rot ? bx0 : bz0;
+    const px = x + bx, py = y - bz;
+    addInst('bolt', unitCyl, M.bolt, G.pernos, V(px,py,NP-0.360), V(px,py,NP+0.060), 0.00635, bInfo);
+    addInst('washer', unitCyl, M.bolt, G.pernos, V(px,py,NP+0.010), V(px,py,NP+0.013), 0.0165, bInfo);
+    addInst('nut', unitHex, M.bolt, G.pernos, V(px,py,NP+0.013), V(px,py,NP+0.024), 0.011, bInfo);
+    addInst('nut', unitHex, M.bolt, G.pernos, V(px,py,NP+0.0245), V(px,py,NP+0.0355), 0.011, bInfo);
+    sq.makeScale(0.07, 0.010, 0.07).setPosition(V(px,py,NP-0.305)); pushInst('sqwasher', unitBox, M.bolt, G.pernos, sq, bInfo);
+    addInst('nut', unitHex, M.bolt, G.pernos, V(px,py,NP-0.321), V(px,py,NP-0.310), 0.011, bInfo);
+  });
+  tally('Pernos de anclaje φ1/2"', P.bolts.length, 0, 0, 'u');
+
+  // Fundación (planos FORMA y ARMADURA FUNDACIÓN N°1 a N°4)
+  const F = FUND[fn], [px, pz] = F.ped, [zx, zz] = F.zap, n = fn.slice(1);
+  const zcx = x + (F.ecc ? (x < 7 ? 1 : -1) * ((zx - px) / 2) : 0);   // N°4: pedestal al borde exterior de la zapata
+  peds.push({x, y, hx:px/2, hy:pz/2});
+  const fSec = [['Datos de identidad', [['Tipo', 'Fundación N°' + n], ['Pedestal', `${mm(px)} × ${mm(pz)} × 500`], ['Zapata', `${mm(zx)} × ${mm(zz)} × 400`], ['Hormigón', 'G-20'], ['Ubicación', 'Eje ' + tag]]],
+                ['Restricciones', [['N.P. (nivel pedestal)', '−0,10'], ['S.F. (sello fundación)', '−1,00'], ['Emplantillado', 'G-5, 50 mm']]]];
+  box(V(zcx,y,SF-0.025), zx, 0.05, zz, M.lean, G.hormigon,
+    info('Fundaciones estructurales', 'Emplantillado e=50mm', [['Datos de identidad', [['Hormigón', 'G-5'], ['Espesor', '50 mm'], ['Ubicación', 'Eje ' + tag]]]]), {noShadow:true});
+  box(V(zcx,y,(SF+ZTOP)/2), zx, ZTOP-SF, zz, M.conc, G.hormigon, info('Fundaciones estructurales', `Zapata fundación N°${n}`, fSec), {noShadow:true});
+  box(V(x,y,(ZTOP+NP)/2), px, NP-ZTOP, pz, M.conc, G.hormigon, info('Fundaciones estructurales', `Pedestal fundación N°${n}`, fSec), {noShadow:true});
+  tally('Hormigón G20', 1, zx*zz*(ZTOP-SF) + px*pz*(NP-ZTOP), 0, 'm³');
+
+  // Armadura zapata: solo parrilla inferior φ12@150 en ambas direcciones, barras en U con patas de 100
+  const zInfo = info('Armadura estructural', 'Parrilla zapata φ12@150', [['Datos de identidad', [['Barras', 'φ12@150 en ambas direcciones'], ['Forma', `U: ${mm(zx-0.088)} + patas 100`], ['Capa', 'Solo inferior'], ['Recubrimiento', '50 mm'], ['Acero', 'A630-420H'], ['Ubicación', 'Zapata eje ' + tag]]]]);
+  const spaced = S => { const k = Math.floor((S-0.10)/0.15)+1, s0 = -(k-1)*0.15/2; return Array.from({length:k}, (_,i)=> s0+i*0.15); };
+  const yb1 = SF+0.056, yb2 = SF+0.068, leg = 0.10;
+  const ex = zx/2-0.056, ez = zz/2-0.056;
+  spaced(zz).forEach(o => bar([V(zcx-ex,y+o,yb1+leg), V(zcx-ex,y+o,yb1), V(zcx+ex,y+o,yb1), V(zcx+ex,y+o,yb1+leg)], 0.012, zInfo));
+  spaced(zx).forEach(o => bar([V(zcx+o,y-ez+0.012,yb2+leg), V(zcx+o,y-ez+0.012,yb2), V(zcx+o,y+ez-0.012,yb2), V(zcx+o,y+ez-0.012,yb2+leg)], 0.012, zInfo));
+
+  // Armadura pedestal: barras en L (100 arriba, 815 vertical, 200 abajo) hacia el interior + E φ8@150 (5 estribos en 600)
+  const pInfo = info('Armadura estructural', `Armadura pedestal fundación N°${n}`, [['Datos de identidad', [['Longitudinal', F.bars], ['Forma barra', 'Gancho 100 + 815 + pata 200 hacia afuera, L=1115'], ['Estribos', 'E φ8@150 = 600'], ['Recubrimiento', '50 mm'], ['Acero', 'A630-420H'], ['Ubicación', 'Pedestal eje ' + tag]]]]);
+  const cx = px/2 - 0.066, cz = pz/2 - 0.066, yh = SF + 0.083, yt = NP - 0.05;
+  F.pos(cx, cz).forEach(([i, j, d]) => {
+    const bx = x+i, by = y+j;
+    // gancho superior de 100 hacia el interior (girado 15° para no superponerse con el opuesto)
+    let dx = x - bx, dy = y - by; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const c15 = Math.cos(0.26), s15 = Math.sin(0.26), rx = dx*c15 - dy*s15, ry = dx*s15 + dy*c15;
+    // pata inferior de 200 doblada hacia AFUERA (radial desde el eje del pedestal), dentro de la zapata con 50 mm de recubrimiento
+    const room = (ox, oy) => { let t = 1e9; const hx = zx/2 - 0.05, hy = zz/2 - 0.05;
+      if (ox > 1e-6) t = Math.min(t, (zcx + hx - bx) / ox); if (ox < -1e-6) t = Math.min(t, (zcx - hx - bx) / ox);
+      if (oy > 1e-6) t = Math.min(t, (y + hy - by) / oy); if (oy < -1e-6) t = Math.min(t, (y - hy - by) / oy); return t; };
+    let ox = -dx, oy = -dy, lp = Math.min(0.20, room(ox, oy));
+    if (lp < 0.10){ ox = (zcx - bx) || 1; oy = 0; const l2 = Math.hypot(ox, oy); ox /= l2; oy /= l2; lp = Math.min(0.20, room(ox, oy)); }  // N°4: cara al borde de la zapata
+    if (lp < 0.199) shortFeet.add('N°' + n);
+    bar([V(bx+rx*0.10,by+ry*0.10,yt), V(bx,by,yt), V(bx,by,yh), V(bx+ox*lp,by+oy*lp,yh)], d, pInfo, d > 0.014 ? 'Barras φ16' : 'Barras φ12');
+  });
+  const sx = px/2-0.054, sz = pz/2-0.054, ux = new THREE.Vector3(1,0,0), uz = new THREE.Vector3(0,0,1);
+  for (let k = 0; k < 5; k++){
+    const h = NP - 0.07 - k*0.15;
+    loop(V(x,y,h), ux, uz, sx, sz, 0.008, pInfo);
+    if (F.tieX) bar([V(x-sx,y,h), V(x+sx,y,h)], 0.008, pInfo);   // traba central
+    if (F.tieY) bar([V(x,y-sz,h), V(x,y+sz,h)], 0.008, pInfo);
+  }
+});
+
+window.__shortFeet = [...shortFeet];
+/* ================= Vigas de fundación 20/40 (tramos entre pedestales) ================= */
+function vigaLine(name, along, fixed, list){
+  const ps = list.map(p => along==='x' ? {c:p.x, h:p.hx} : {c:p.y, h:p.hy}).sort((a,b)=>a.c-b.c);
+  const P = (t, o, h) => along==='x' ? V(t, fixed + o, h) : V(fixed + o, t, h);
+  const vInfo = info('Fundaciones estructurales', 'Viga de fundación 20/40', [['Datos de identidad', [['Marca', name], ['Sección', '200 × 400 mm'], ['Hormigón', 'G20'], ['Armadura', '2φ12 sup. + 2φ12 inf. + E φ8@150']]]]);
+  const aInfo = info('Armadura estructural', 'Armadura viga 20/40', [['Datos de identidad', [['Longitudinal', '2φ12 sup. + 2φ12 inf., ganchos 200 en extremos'], ['Suples', '2φ10 en apoyos (no modelados)'], ['Estribos', 'E φ8@150'], ['Recubrimiento', '30 mm'], ['Acero', 'A630-420H'], ['Ubicación', name]]]]);
+  const u = along==='x' ? new THREE.Vector3(0,0,1) : new THREE.Vector3(1,0,0);
+  const yT = VF_TOP-0.044, yB2 = VF_BOT+0.044, a = 0.10-0.044;
+  for (let i=0;i<ps.length-1;i++){
+    const t0 = ps[i].c + ps[i].h, t1 = ps[i+1].c - ps[i+1].h, L = t1 - t0;
+    if (L <= 0.01) continue;
+    const c = (t0+t1)/2;
+    box(P(c, 0, (VF_TOP+VF_BOT)/2).clone(), along==='x'?L:0.20, VF_TOP-VF_BOT, along==='x'?0.20:L, M.conc, G.hormigon, vInfo, {noShadow:true});
+    tally('Hormigón G20', 0, 0.2*0.4*L, 0, 'm³');
+    for (let s = t0+0.05; s <= t1-0.04; s += 0.15) loop(P(s, 0, (yT+yB2)/2), u, new THREE.Vector3(0,1,0), a+0.01, (yT-yB2)/2+0.01, 0.008, aInfo);
+  }
+  const s0 = ps[0].c - ps[0].h + 0.045, s1 = ps[ps.length-1].c + ps[ps.length-1].h - 0.045;
+  [[-a,yT,-1],[a,yT,-1],[-a,yB2,1],[a,yB2,1]].forEach(([o,h,dir]) =>
+    bar([P(s0,o,h + dir*0.20), P(s0,o,h), P(s1,o,h), P(s1,o,h + dir*0.20)], 0.012, aInfo));
+}
+vigaLine('VF eje 2D', 'x', 0, peds.filter(p => p.y === 0));
+vigaLine('VF eje 1A', 'y', 0, peds.filter(p => p.x === 0));
+vigaLine('VF eje 7A', 'y', X['7A'], peds.filter(p => p.x === X['7A']));
+
+/* ================= Vigas de acero ================= */
+const yC = d => TOPV - d/2;
+member(V(-0.10,0,yC(.2)), V(14.12,0,yC(.2)), PROF.T200v, M.colA, G.acero, 'Armazón estructural', 'V-01', [['Ubicación','Eje 2D, 1A → 7A']], null, 'Vigas TUB 200×100×3');
+member(V(0.05,Y['1D'],yC(.1)), V(13.97,Y['1D'],yC(.1)), PROF.T100, M.colB, G.acero, 'Armazón estructural', 'V-02', [['Ubicación','Eje 1D, 1A → 7A']], null, 'Vigas TUB 100×100×3');
+['1A','7A'].forEach((k,i) => member(V(X[k],0.05,yC(.2)), V(X[k],Y.E+0.05,yC(.2)), PROF.T200v, M.colA, G.acero, 'Armazón estructural', 'V-0' + (3+i), [['Ubicación',`Eje ${k}: TUB-4 (2D–1D) y TUB-3 (1D–exterior)`]], null, 'Vigas TUB 200×100×3'));
+['2A','b','c','5A','6A'].forEach((k,i) => member(V(X[k],0.05,yC(.1)), V(X[k],Y['1D']-0.05,yC(.1)), PROF.T100, M.colB, G.acero, 'Armazón estructural', 'V-' + String(5+i).padStart(2,'0'), [['Ubicación',`Eje ${axisName(k)}, 2D → 1D`]], null, 'Vigas TUB 100×100×3'));
+
+/* ================= Arriostramientos con cartelas (detalles 1 a 7) ================= */
+let gN = 0, bN = 0;
+const gData = (where, kind) => info('Conexiones estructurales', kind, [['Datos de identidad', [
+  ['Placa', 'PL e=10mm'],
+  ['Dimensiones', kind==='Placa de cruce' ? '420 × 80 mm, despuntes 20 mm, en cara posterior' : '220 × 250 mm, despunte 77 × 64'],
+  ['Referencia', kind==='Placa de cruce' ? 'Detalle 6 (PL-06 / PL-13 a PL-18)' : 'Tipo PL-17, detalles 1 a 5 y 7'],
+  ['Unión', kind==='Placa de cruce' ? 'Soldada a la diagonal continua y a ambos tramos interrumpidos (TIP.)' : 'Soldadura filete a columna/viga y a diagonal (TIP.)'],
+  ['Ubicación', where]]]]);
+function plateEdgeWelds(o, u, v, edges){ // filete a ambos lados de la placa a lo largo de los bordes en contacto
+  const n = new THREE.Vector3().crossVectors(u, v).normalize();
+  [1, -1].forEach(sg => edges.forEach(([dir, L, away]) =>
+    weld(o.clone().addScaledVector(n, sg * GUS_T/2), dir, L, n.clone().multiplyScalar(sg), away)));
+}
+function gusset(o, u, v, where){
+  placed(gusGeom, M.plate, G.conexiones, o, u, v, gData(where, 'Cartela')); gN++;
+  plateEdgeWelds(o, u, v, [[v, GV, u], [u, GU, v]]);
+}
+function braceEndWelds(P, dIn, n){ // diagonal ranurada sobre la placa: 4 filetes de 80 mm
+  const w = new THREE.Vector3().crossVectors(n, dIn).normalize();
+  [1,-1].forEach(sw => [1,-1].forEach(sn =>
+    weld(P.clone().addScaledVector(w, sw*0.025).addScaledVector(n, sn*GUS_T/2), dIn, 0.08, w.clone().multiplyScalar(sw), n.clone().multiplyScalar(sn))));
+}
+function brace(a, b, where){
+  return member(a, b, PROF.T50, M.brace, G.arriostres, 'Arriostramiento', 'D-' + String(++bN).padStart(2,'0'),
+    [['Tipo','Cruz de San Andrés'], ['Ubicación', where]], null, 'Arriostres TUB 50×50×3');
+}
+function lineIntersect(p1, d1, p2, d2){ // líneas coplanares
+  const w = p1.clone().sub(p2), a = d1.dot(d1), b = d1.dot(d2), c = d2.dot(d2), d = d1.dot(w), e = d2.dot(w);
+  const den = a*c - b*b; if (Math.abs(den) < 1e-9) return p1.clone();
+  return p1.clone().addScaledVector(d1, (b*e - c*d) / den);
+}
+// Cartela de base (PL-08, PL-10, PL-14, PL-18): soldada solo a la cara de la columna, sobre la placa base.
+// Borde en columna 273, base 61, borde largo paralelo a la diagonal, despunte 82×58 y borde superior 132.
+function baseGusset(nd, dir, where){
+  const UP = new THREE.Vector3(0,1,0);
+  const du = dir.dot(nd.u), dv = dir.dot(UP);
+  const Hc = 0.273, b = 0.061, c = 0.058, Wt = 0.132;
+  const xr = b + (Hc - c) * du / dv;
+  const g = extr(poly([[0,0],[b,0],[xr,Hc-c],[Wt,Hc],[0,Hc]]), GUS_T);
+  const o = nd.p.clone().addScaledVector(UP, 0.07);   // sobre tuercas y pernos de anclaje
+  placed(g, M.plate, G.conexiones, o, nd.u.clone(), UP, info('Conexiones estructurales', 'Cartela de base', [['Datos de identidad', [
+    ['Placa', 'PL e=10mm'], ['Dimensiones', `273 × ${mm(xr)}, borde paralelo a la diagonal`], ['Referencia', 'Tipo PL-08 / PL-10 / PL-14 / PL-18'],
+    ['Unión', 'Soldada a la cara de la columna; diagonal soldada sobre la placa (TIP.)'], ['Ubicación', where]]]]));
+  gN++;
+  plateEdgeWelds(o, nd.u.clone(), UP, [[UP, Hc, nd.u.clone()]]);
+  // eje de la diagonal: paralelo al borde largo, 45 mm hacia el interior de la placa
+  const nIn = nd.u.clone().multiplyScalar(-dv).addScaledVector(UP, du).normalize();
+  const P0 = o.clone().addScaledVector(nd.u, b).addScaledVector(nIn, 0.045);
+  const vIn = P0.clone().sub(o).dot(UP);
+  return P0.addScaledVector(dir, (0.14 - vIn) / dv);   // remate del tubo dentro de la placa
+}
+function xBrace(nodes, where){
+  // nodes: esquinas A,B,C,D. Diagonal A→B continua, C→D interrumpida en el cruce (detalle 6).
+  const [A,B,Cn,D] = nodes, trim = 0.115;
+  const isBase = nd => nd.v.y > 0.9;
+  const diag = (s, e) => {
+    const d = e.p.clone().sub(s.p).normalize();
+    if (isBase(s)){
+      const S = baseGusset(s, d, where);
+      const E = S.clone().addScaledVector(d, e.p.clone().sub(S).dot(d) - 0.15);
+      gusset(e.p, e.u, e.v, where);
+      return {S, E, d};
+    }
+    gusset(s.p, s.u, s.v, where); gusset(e.p, e.u, e.v, where);
+    return {S: s.p.clone().addScaledVector(d, trim), E: e.p.clone().addScaledVector(d, -trim), d};
+  };
+  const L1 = diag(A, B), L2 = diag(Cn, D);
+  brace(L1.S, L1.E, where);
+  const nP = new THREE.Vector3().crossVectors(A.u, A.v).normalize();
+  [[L1.S, L1.d], [L1.E, L1.d.clone().negate()], [L2.S, L2.d], [L2.E, L2.d.clone().negate()]].forEach(([P, d]) => braceEndWelds(P, d, nP));
+  const mid = lineIntersect(L1.S, L1.d, L2.S, L2.d);
+  const sin = new THREE.Vector3().crossVectors(L1.d, L2.d).length();
+  const face = 0.025 / Math.max(sin, 0.2), gap = 0.012;
+  brace(L2.S, mid.clone().addScaledVector(L2.d, -(face + gap)), where);
+  brace(mid.clone().addScaledVector(L2.d, face + gap), L2.E, where);
+  // placa única en la cara posterior (lado −n), centrada en el cruce y alineada con la diagonal interrumpida
+  const nb = nP.clone().negate();
+  const w = new THREE.Vector3().crossVectors(nb, L2.d).normalize();
+  placed(crossGeom, M.plate, G.conexiones, mid.clone().addScaledVector(nb, 0.025 + GUS_T/2), L2.d.clone(), w, gData(where, 'Placa de cruce'));
+  gN++;
+  // filetes: bordes de cada tramo interrumpido y de la diagonal continua contra la placa
+  [-1, 1].forEach(sd => {
+    const p0 = mid.clone().addScaledVector(L2.d, sd * (face + gap)), L = CRL - face - gap - 0.01;
+    const dir = L2.d.clone().multiplyScalar(sd);
+    [1, -1].forEach(sw => weld(p0.clone().addScaledVector(w, sw*0.025).addScaledVector(nb, 0.025), dir, L, w.clone().multiplyScalar(sw), nP.clone()));
+  });
+  const w1 = new THREE.Vector3().crossVectors(nb, L1.d).normalize(), hl = CRW / Math.max(sin, 0.2);
+  [1, -1].forEach(sw => weld(mid.clone().addScaledVector(L1.d, -hl).addScaledVector(w1, sw*0.025).addScaledVector(nb, 0.025), L1.d, 2*hl, w1.clone().multiplyScalar(sw), nP.clone()));
+}
+const up = new THREE.Vector3(0,1,0), dn = new THREE.Vector3(0,-1,0);
+const px_ = new THREE.Vector3(1,0,0), nx_ = new THREE.Vector3(-1,0,0);
+const pY = new THREE.Vector3(0,0,-1), nY = new THREE.Vector3(0,0,1);   // +Y del plano = -z
+const zb = NP + 0.010, zt = TOPV - 0.20;
+const colHW = {}; COLS.forEach(([xk,yk,t]) => { if (yk==='2D') colHW[xk] = t==='A' ? 0.10 : 0.05; });
+// Alzado eje 2D: cartelas sobre placa base y bajo viga
+[['1A','a'],['2A','b'],['5A','6A'],['6A','7A']].forEach(([k1,k2]) => {
+  const x1 = X[k1]+colHW[k1], x2 = X[k2]-colHW[k2];
+  xBrace([{p:V(x1,0,zb), u:px_, v:up}, {p:V(x2,0,zt), u:nx_, v:dn}, {p:V(x2,0,zb), u:nx_, v:up}, {p:V(x1,0,zt), u:px_, v:dn}], `Alzado 2D, ${axisName(k1)} a ${axisName(k2)}`);
+});
+// Alzados ejes 1A y 7A
+['1A','7A'].forEach(k => {
+  const x = X[k], y1 = 0.05, y2 = Y['1D'] - 0.05;
+  xBrace([{p:V(x,y1,zb), u:pY, v:up}, {p:V(x,y2,zt), u:nY, v:dn}, {p:V(x,y2,zb), u:nY, v:up}, {p:V(x,y1,zt), u:pY, v:dn}], `Alzado ${k}, 2D a 1D`);
+});
+// Arriostramiento de techo: cartelas horizontales entre viga longitudinal y viga transversal (detalles 1 a 5)
+const zr = TOPV - 0.05, bays = ['1A','2A','b','c','5A','6A','7A'];
+for (let i=0;i<bays.length-1;i++){
+  const x1 = X[bays[i]]+0.05, x2 = X[bays[i+1]]-0.05;
+  const y2 = Y['1D'] - 0.05;
+  xBrace([{p:V(x1,0.05,zr), u:px_, v:pY}, {p:V(x2,y2,zr), u:nx_, v:nY}, {p:V(x2,0.05,zr), u:nx_, v:pY}, {p:V(x1,y2,zr), u:px_, v:nY}], `Techo, ${axisName(bays[i])} a ${axisName(bays[i+1])}`);
+}
+tally('Cartelas PL e=10mm', gN, 0, gN * (GU*GV - GCU*GCV/2) * GUS_T * STEEL, 'u');
+
+/* ================= Cerchas Metalcon (Detalle cercha Metalcon N°1, esc. 1:20) =================
+   Luz 2390 entre montantes extremos, apoyada en vigas ejes 2D y 1D. Altura 415 en el extremo bajo,
+   774 al tope del cordón superior en el extremo alto y montante extremo de 950.
+   Cordones y montantes extremos 90CA085; montantes intermedios @600 y diagonales 60CA085.
+   Unión alma con alma: cordones con alas hacia un lado y elementos del alma por la espalda,
+   4 tornillos cabeza hexagonal 10×5/8" HWH SD por nudo (Detalle 1). */
+function cMetal(H, B, L, t, side){
+  const a = H/2;
+  const pts = [[-a,0],[a,0],[a,B],[a-L,B],[a-L,B-t],[a-t,B-t],[a-t,t],[-a+t,t],[-a+t,B-t],[-a+L,B-t],[-a+L,B],[-a,B]]
+    .map(([x,y]) => [x, y*side]);
+  return extr(poly(side > 0 ? pts : pts.reverse()));
+}
+const MT = 0.001;  // espesor de dibujo (0,85 mm real)
+PROF.C90c = {name:'90CA085 (C 90×38×12×0,85)', g:cMetal(.09,.038,.012,MT, 1), A:(.09+2*.038+2*.012)*.00085};
+PROF.C90w = {name:'90CA085 (C 90×38×12×0,85)', g:cMetal(.09,.038,.012,MT,-1), A:PROF.C90c.A};
+PROF.C60w = {name:'60CA085 (C 60×38×6×0,85)',  g:cMetal(.06,.038,.006,MT,-1), A:(.06+2*.038+2*.006)*.00085};
+// Costanera omega
+{ const L=.0325, a=.0175, h=.035, t=MT;
+  PROF.OM = {name:'Costanera omega 35×35×0,85', g:extr(poly([[-L,0],[-a,0],[-a,h-t],[a,h-t],[a,0],[L,0],[L,t],[a+t,t],[a+t,h],[-a-t,h],[-a-t,t],[-L,t]])), A:(2*.015+2*.035+.035)*.00085}; }
+
+const SPAN = 2.39, H0 = 0.415, K = (0.774 - 0.415) / SPAN, TH = Math.atan(K);
+const hTop = s => H0 + (s + 0.045) * K;          // cara superior del cordón superior (s desde eje del montante bajo)
+const Ys = s => s;                               // montantes extremos sobre ejes 2D y 1D
+const PT = (x, s, h) => V(x, Ys(s), TOPV + h);   // punto en el plano de la cercha
+const nS = Math.sin(TH), nC = Math.cos(TH);
+const upX = new THREE.Vector3(1,0,0);
+const cxs = []; for (let x=0; x < 14.02-0.05; x += 0.6) cxs.push(+x.toFixed(3)); cxs.push(14.02);
+const screwInfo = info('Conexiones estructurales', 'Tornillo cabeza hexagonal', [['Datos de identidad', [['Tornillo', '10 × 5/8" HWH SD'], ['Cantidad', '4 por nudo'], ['Unión', 'Alma con alma, Detalle 1']]]]);
+function screws(x, c, along){ // c = centro del nudo (Vector3), along = eje del elemento (unitario)
+  const perp = new THREE.Vector3().crossVectors(upX, along).normalize();
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j]) => {
+    const p = c.clone().addScaledVector(along, i*0.0125).addScaledVector(perp, j*0.0125);
+    const a = p.clone(); a.x = x + MT; const b = p.clone(); b.x = x + MT + 0.005;
+    addInst('screw', unitHex, M.bolt, G.cerchas, a, b, 0.0055, screwInfo);
+  });
+}
+cxs.forEach((x, k) => {
+  const mk = 'CE-' + String(k+1).padStart(2,'0'), ex = [['Cercha','Metalcon N°1'], ['Separación','600 mm'], ['Ubicación', `X = ${f(x,2)} m`]];
+  const mem = (a, b, prof, part, q) => member(a, b, prof, M.cercha, G.cerchas, 'Armazón estructural · cercha', `${mk} ${part}`, ex, upX, q);
+  // cordón inferior (alas hacia +X)
+  mem(PT(x,-0.045,0.045), PT(x,SPAN+0.045,0.045), PROF.C90c, 'cordón inferior 90CA085', 'Cerchas 90CA085');
+  // cordón superior: eje desplazado 45 mm bajo la cara superior
+  const tc = s => PT(x, s + 0.045*nS, hTop(s) - 0.045*nC);
+  mem(tc(-0.045), tc(SPAN+0.03), PROF.C90c, 'cordón superior 90CA085', 'Cerchas 90CA085');
+  // montantes extremos 90CA085 por la espalda
+  const xw = x;   // los elementos del alma comparten el plano de contacto (alma con alma)
+  mem(PT(xw,0,0.004), PT(xw,0,hTop(0)-0.004), PROF.C90w, 'montante extremo 90CA085', 'Cerchas 90CA085');
+  mem(PT(xw,SPAN,0.004), PT(xw,SPAN,0.950), PROF.C90w, 'montante extremo 90CA085', 'Cerchas 90CA085');
+  screws(x, PT(x,0,0.045), new THREE.Vector3(0,1,0));
+  screws(x, PT(x,0,hTop(0)-0.05), new THREE.Vector3(0,1,0));
+  screws(x, PT(x,SPAN,0.045), new THREE.Vector3(0,1,0));
+  screws(x, PT(x,SPAN,hTop(SPAN)-0.05), new THREE.Vector3(0,1,0));
+  // montantes intermedios 60CA085 @600
+  const sv = [0.6, 1.2, 1.8];
+  sv.forEach(s => {
+    mem(PT(xw,s,0.004), PT(xw,s,hTop(s)-0.004), PROF.C60w, 'montante 60CA085', 'Cerchas 60CA085');
+    screws(x, PT(x,s,0.045), new THREE.Vector3(0,1,0));
+    screws(x, PT(x,s,hTop(s)-0.05), new THREE.Vector3(0,1,0));
+  });
+  // diagonales 60CA085: en cada paño, de abajo (lado bajo) hacia arriba (lado alto)
+  const nodes = [0, ...sv, SPAN];
+  for (let i=0;i<4;i++){
+    const s0 = nodes[i] + 0.10, s1 = nodes[i+1] - 0.10;
+    const a = PT(xw, s0, 0.012), b = PT(xw, s1, hTop(s1) - 0.012);
+    mem(a, b, PROF.C60w, 'diagonal 60CA085', 'Cerchas 60CA085');
+    const d = b.clone().sub(a).normalize();
+    screws(x, a.clone().addScaledVector(d, 0.045), d);
+    screws(x, b.clone().addScaledVector(d, -0.055), d);
+  }
+  // ángulos de conexión cercha–viga (detalle tipo unión cercha–viga acero)
+  // ángulo de conexión cercha–viga (detalle tipo unión): ala vertical atornillada al cordón inferior, ala horizontal a la viga
+  [0, SPAN].forEach(s => {
+    const aInfo = info('Conexiones estructurales', 'Ángulo de conexión', [['Datos de identidad', [['Perfil','Ángulo 60×60×2'], ['Fijación','Tornillos cabeza hexagonal 10×16 (4 + 4)'], ['Apoyo', s ? 'Viga eje 1D' : 'Viga eje 2D'], ['Cercha', mk]]]]);
+    const sy = s ? -0.05 : 0.05;   // hacia el interior de la luz
+    box(PT(x + 0.039, s + sy, 0.03), 0.002, 0.06, 0.06, M.plate, G.conexiones, aInfo);
+    box(PT(x + 0.069, s + sy, 0.001), 0.06, 0.002, 0.06, M.plate, G.conexiones, aInfo);
+    [[-.015,.015],[.015,.015],[-.015,.045],[.015,.045]].forEach(([dy,dh]) => {
+      const p = PT(x + 0.040, s + sy + dy, dh); const q = p.clone(); q.x += 0.005;
+      addInst('screw', unitHex, M.bolt, G.cerchas, p, q, 0.0055, aInfo);
+      const r = PT(x + 0.055 + (dh > .03 ? .03 : 0), s + sy + dy, 0.002); const r2 = r.clone(); r2.y += 0.005;
+      addInst('screw', unitHex, M.bolt, G.cerchas, r, r2, 0.0055, aInfo);
+    });
+  });
+});
+// Cruz de San Andrés entre cerchas (planta techumbre): 90CA085 en paños alternos, junto al montante de s = 1200
+{
+  const sc = 1.2, y0 = sc + 0.03 + 0.039;            // plano de contacto de las dos diagonales (alma con alma)
+  const crInfo = info('Armazón estructural', 'Cruz de San Andrés 90CA085', [['Datos de identidad', [['Perfil','90CA085'], ['Unión','Alma con alma, 4 tornillos 10×5/8" HWH SD en el cruce'], ['Ubicación','Entre cerchas, junto al montante a 1200 mm']]]]);
+  const upZ = new THREE.Vector3(0,0,1);
+  for (let k=0; k < cxs.length-1; k += 2){
+    const xa = cxs[k] + 0.045, xb = cxs[k+1] - 0.045, hb = 0.05, ht = hTop(y0) - 0.05;
+    const mk = `CSA-${String(k/2+1).padStart(2,'0')}`;
+    member(PT(xa, y0, hb), PT(xb, y0, ht), PROF.C90c, M.cercha, G.cerchas, 'Arriostramiento de cerchas', mk, [['Tipo','Cruz de San Andrés']], upZ, 'Cerchas 90CA085');
+    member(PT(xa, y0, ht), PT(xb, y0, hb), PROF.C90w, M.cercha, G.cerchas, 'Arriostramiento de cerchas', mk, [['Tipo','Cruz de San Andrés']], upZ, 'Cerchas 90CA085');
+    const c = PT((xa+xb)/2, y0, (hb+ht)/2);
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([i,j]) => {
+      const p = c.clone(); p.x += i*0.0125; p.y += j*0.0125;
+      const a = p.clone(); a.z += MT; const b = p.clone(); b.z += MT + 0.005;   // cabeza dentro del canal de la diagonal
+      addInst('screw', unitHex, M.bolt, G.cerchas, a, b, 0.0055, crInfo);
+    });
+  }
+}
+// Costaneras omega sobre el cordón superior: 442 + 600 + 600 + 600 desde la primera
+const dists = [0.11, 0.552, 1.152, 1.752, 2.352];
+const nUp = new THREE.Vector3(0, nC, nS).normalize();   // normal al faldón (hacia arriba, inclinada hacia -z)
+dists.forEach((d, i) => {
+  const s = -0.045 + d * nC;
+  member(PT(-0.15, s, hTop(s)), PT(14.17, s, hTop(s)), PROF.OM, M.purlin, G.cerchas, 'Armazón estructural · costanera', 'CO-' + String(i+1).padStart(2,'0'),
+    [['Separación', i ? (i===1 ? '442 mm' : '600 mm') : 'Inicio de faldón'], ['Fijación', 'Tornillo cabeza hexagonal 10×5/8" HWH SD']], nUp, 'Costaneras');
+});
+{ // cubierta sobre costaneras
+  const sA = -0.045, sB = SPAN + 0.045;
+  const p1 = PT(7.01, sA, hTop(sA) + 0.038), p2 = PT(7.01, sB, hTop(sB) + 0.038);
+  const m = new THREE.Mesh(unitBox, M.roof);
+  m.position.copy(p1).add(p2).multiplyScalar(.5);
+  m.scale.set(14.55, 0.004, p1.distanceTo(p2) + 0.1);
+  m.rotation.x = Math.atan2(p2.y-p1.y, -(p2.z-p1.z));
+  G.cubierta.add(m);
+}
+
+buildInst();
+
+/* ================= Terreno y suelo de sombras ================= */
+// Terreno natural con excavación de fundaciones (N.T. ±0,00 · fondo de excavación bajo emplantillado)
+{
+  const DEPTH = 1.06;
+  const shape = poly([[-22,-14],[36,-14],[36,18],[-22,18]]);
+  const hole = new THREE.Path(); [[-0.9,-0.9],[-0.9,4.6],[14.92,4.6],[14.92,-0.9]].forEach((q,i)=> i ? hole.lineTo(q[0],q[1]) : hole.moveTo(q[0],q[1])); hole.closePath();
+  shape.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(shape, {depth:DEPTH, bevelEnabled:false, curveSegments:1});
+  g.rotateX(-Math.PI/2); g.translate(0, -DEPTH, 0);
+  const grassM = std(0xffffff, {map:TEX.grass, roughness:1}), soilM = std(0xffffff, {map:TEX.soil, roughness:1});
+  const ground = new THREE.Mesh(g, [grassM, soilM]); ground.receiveShadow = true; G.terreno.add(ground);
+  const fg = new THREE.PlaneGeometry(15.82, 5.5); const fuv = fg.attributes.uv; for (let i = 0; i < fuv.count; i++) fuv.setXY(i, fuv.getX(i)*15.82, fuv.getY(i)*5.5);
+  const floor = new THREE.Mesh(fg, std(0xffffff, {map:TEX.gravel, roughness:1}));
+  floor.rotation.x = -Math.PI/2; floor.position.copy(V(7.01, 1.85, -DEPTH)); floor.receiveShadow = true; G.terreno.add(floor);
+  // superficie lejana (anillo alrededor del terreno modelado) para que el horizonte no quede vacío
+  const ring = poly([[-200,-200],[200,-200],[200,200],[-200,200]]);
+  const rh = new THREE.Path(); [[-22,-14],[-22,18],[36,18],[36,-14]].forEach((q,i)=> i ? rh.lineTo(q[0],q[1]) : rh.moveTo(q[0],q[1])); rh.closePath();
+  ring.holes.push(rh);
+  const rg = new THREE.ShapeGeometry(ring); rg.rotateX(-Math.PI/2);
+  const ruv = rg.attributes.uv; for (let i = 0; i < ruv.count; i++) ruv.setXY(i, ruv.getX(i), -ruv.getY(i));
+  const far = new THREE.Mesh(rg, grassM); far.receiveShadow = true; G.terreno.add(far);
+}
+// Plano de sombras en N.T. ±0,00 alrededor de la planta (fondo neutro, como vista 3D de Revit)
+const shadowCatcher = (() => {
+  const sh = poly([[-30,-25],[44,-25],[44,30],[-30,30]]);
+  const h = new THREE.Path(); [[-0.9,-0.9],[-0.9,4.6],[14.92,4.6],[14.92,-0.9]].forEach((q,i)=> i ? h.lineTo(q[0],q[1]) : h.moveTo(q[0],q[1])); h.closePath();
+  sh.holes.push(h);
+  const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI/2);
+  const m = new THREE.Mesh(g, new THREE.ShadowMaterial({opacity:.22})); m.receiveShadow = true; m.position.y = 0.001;
+  scene.add(m); return m;
+})();
+
+/* ================= Visibilidad ================= */
+const layersEl = document.getElementById('layers');
+LAYERS.forEach(([k, label, on]) => {
+  G[k].visible = on;
+  const row = document.createElement('label'); row.className = 'layer';
+  row.innerHTML = `<input type="checkbox" id="ly-${k}" ${on?'checked':''}><span>${label}</span>`;
+  row.querySelector('input').addEventListener('change', e => { G[k].visible = e.target.checked; syncConcrete(); clearSel(); });
+  layersEl.appendChild(row);
+});
+let style = 'realista', xray = false;
+const xrayBtn = document.getElementById('xrayBtn');
+function syncConcrete(){
+  const t = xray && style !== 'alambre';
+  xrayBtn.setAttribute('aria-pressed', xray);
+  [[M.conc,.42],[M.lean,.55]].forEach(([m,o]) => {
+    m.transparent = t; m.opacity = t ? o : 1; m.depthWrite = !t;
+    m.side = t ? THREE.DoubleSide : THREE.FrontSide; m.needsUpdate = true;
+  });
+}
+xrayBtn.addEventListener('click', () => { xray = !xray; syncConcrete(); });
+const STYLED = ['colA','colB','brace','cercha','purlin','plate','bolt','conc','lean','rebar','weld'];
+function setStyle(s){
+  style = s;
+  document.querySelectorAll('#styles button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+  const base = STYLES[s] || STYLES.sombreado, real = s === 'realista';
+  STYLED.forEach(k => {
+    const m = M[k], R = REAL[k];
+    m.visible = !(s === 'alambre' && !['rebar','bolt'].includes(k));
+    m.map = real && R.map ? R.map : null;
+    m.metalness = real ? R.m : (s === 'perfil' ? .15 : .08);
+    m.roughness = real ? R.r : .75;
+    m.envMapIntensity = real ? 1 : .35;
+    if (s === 'oculta' && k !== 'rebar'){ m.color.setHex(0xffffff); m.emissive.setHex(0xdedede).convertSRGBToLinear(); }
+    else { m.color.setHex(base[k]).convertSRGBToLinear(); m.emissive.setHex(0x000000); }
+    m.needsUpdate = true;
+  });
+  edgeMat.opacity = s === 'oculta' ? 1 : real ? .10 : .8;
+  renderer.toneMappingExposure = real ? 1.05 : 0.95;
+  syncConcrete();
+}
+document.querySelectorAll('#styles button').forEach(b => b.addEventListener('click', () => setStyle(b.dataset.s)));
+setStyle('realista');
+const shadowBtn = document.getElementById('shadowBtn');
+shadowBtn.addEventListener('click', () => {
+  const on = shadowBtn.getAttribute('aria-pressed') !== 'true';
+  shadowBtn.setAttribute('aria-pressed', on); sun.castShadow = on; shadowCatcher.visible = on;
+});
+
+/* ================= Tabla de planificación ================= */
+(function(){
+  const order = ['Columnas TUB 200×100×3','Columnas TUB 100×100×3','Vigas TUB 200×100×3','Vigas TUB 100×100×3','Arriostres TUB 50×50×3','Cerchas 90CA085','Cerchas 60CA085','Costaneras','Placas PL e=10mm','Cartelas PL e=10mm'];
+  let steel = 0, h = '';
+  order.forEach(k => { const q = qto[k]; if (!q) return; steel += q.kg;
+    h += `<tr><td>${k}</td><td class="n">${q.unit==='u' ? q.n+' u' : f(q.L,1)+' m'}</td><td class="n">${f(q.kg,0)} kg</td></tr>`; });
+  h += `<tr class="tot"><td>Acero total</td><td></td><td class="n">${f(steel,0)} kg</td></tr>`;
+  const r12 = qto['Barras φ12'], r8 = qto['Estribos φ8'];
+  const r16 = qto['Barras φ16'];
+  h += `<tr><td>Barras φ16</td><td class="n">${f(r16.L,0)} m</td><td class="n">${f(r16.kg,0)} kg</td></tr>`;
+  h += `<tr><td>Barras φ12</td><td class="n">${f(r12.L,0)} m</td><td class="n">${f(r12.kg,0)} kg</td></tr>`;
+  h += `<tr><td>Estribos φ8</td><td class="n">${f(r8.L,0)} m</td><td class="n">${f(r8.kg,0)} kg</td></tr>`;
+  h += `<tr><td>Hormigón G20</td><td></td><td class="n">${f(qto['Hormigón G20'].L,2)} m³</td></tr>`;
+  h += `<tr><td>Pernos de anclaje φ1/2"</td><td></td><td class="n">${qto['Pernos de anclaje φ1/2"'].n} u</td></tr>`;
+  document.getElementById('qto').innerHTML = h;
+})();
+
+/* ================= Caja de sección ================= */
+const planeX = new THREE.Plane(new THREE.Vector3(-1,0,0), 14.6);
+const planeY = new THREE.Plane(new THREE.Vector3(0,-1,0), 4.0);
+const cutX = document.getElementById('cutX'), cutY = document.getElementById('cutY');
+function applyCuts(){
+  const xv = +cutX.value, yv = +cutY.value, planes = [];
+  const ox = document.getElementById('cutXo'), oy = document.getElementById('cutYo');
+  if (xv < +cutX.max){ planeX.constant = xv; planes.push(planeX); ox.textContent = `X = ${f(xv,2)} m`; } else ox.textContent = 'sin corte';
+  if (yv < +cutY.max){ planeY.constant = yv; planes.push(planeY); oy.textContent = `cota ${yv>=0?'+':'−'}${f(Math.abs(yv),2)}`; } else oy.textContent = 'sin corte';
+  renderer.clippingPlanes = planes;
+}
+cutX.addEventListener('input', applyCuts); cutY.addEventListener('input', applyCuts);
+
+/* ================= Vistas ================= */
+const VIEWS = {
+  iso:    {n:'Vista 3D: {3D}', p:[-5.5, 7.6, 11.5], t:[7.01, 1.0, -1.85]},
+  fund:   {n:'Vista 3D: 3D Fundaciones', p:[-2.6, 2.6, 6.4], t:[5.5, -0.55, -1.85], show:{terreno:false, cerchas:false, cubierta:false}, cut:0.25, xray:false},
+  fundc:  {n:'Vista 3D: 3D Fundación esquina 1A-2D', p:[1.3, 0.35, 1.5], t:[0.05, -0.55, -0.15], show:{terreno:false}, xray:true},
+  base:   {n:'Vista 3D: 3D Detalle placa base y pernos', p:[0.62, 0.22, 0.78], t:[0.03, -0.25, 0], xray:true},
+  gusb:   {n:'Vista 3D: 3D Detalle cartela de base', p:[0.75, 0.35, 0.85], t:[0.18, 0.02, 0], xray:false},
+  gus:    {n:'Vista 3D: 3D Detalle arriostramiento', p:[1.1, 0.75, 1.3], t:[0.35, 0.3, 0], xray:false},
+  cruce:  {n:'Vista 3D: 3D Detalle cruce de diagonales', p:[1.45, 1.65, 1.05], t:[1.075, 1.445, 0], xray:false},
+  gust:   {n:'Vista 3D: 3D Detalle cartela de techo', p:[0.9, 3.9, 0.9], t:[0.3, 2.9, -0.3], xray:false, show:{cerchas:false, cubierta:false}},
+  cercha: {n:'Vista 3D: 3D Detalle cercha', p:[2.15, 3.55, 0.35], t:[1.2, 3.25, -1.1], show:{cubierta:false}},
+  planta: {n:'Planta de piso: Planta estructura', p:[7.01, 21, -1.84], t:[7.01, 0, -1.85]},
+  e2d:    {n:'Alzado: Eje 2D', p:[7.01, 1.6, 19], t:[7.01, 1.3, -1.85]},
+  e1a:    {n:'Alzado: Eje 1A', p:[-11, 1.6, -1.85], t:[0, 1.3, -1.85]},
+};
+let tween = null;
+function setLayer(k, on){ G[k].visible = on; const cb = document.getElementById('ly-'+k); if (cb) cb.checked = on; }
+function moveTo(p, t, instant){
+  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches){ camera.position.copy(p); controls.target.copy(t); controls.update(); tween = null; return; }
+  tween = {from:{p:camera.position.clone(), t:controls.target.clone()}, to:{p, t}, t0:performance.now(), d:650};
+}
+function goView(k, instant){
+  const v = VIEWS[k];
+  document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===k));
+  document.getElementById('tabName').textContent = v.n;
+  LAYERS.forEach(([l,,on]) => setLayer(l, v.show && l in v.show ? v.show[l] : (l==='terreno'||l==='cubierta' ? G[l].visible && !v.show : true)));
+  if (v.show) for (const l in v.show) setLayer(l, v.show[l]);
+  cutY.value = v.cut != null ? v.cut : cutY.max; cutX.value = cutX.max; applyCuts();
+  xray = !!v.xray; syncConcrete(); clearSel();
+  moveTo(new THREE.Vector3(...v.p), new THREE.Vector3(...v.t), instant);
+}
+document.querySelectorAll('#views button').forEach(b => b.addEventListener('click', () => goView(b.dataset.v)));
+document.getElementById('home').addEventListener('click', () => goView('iso'));
+
+/* ================= Selección ================= */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let hl = null, down = null;
+const propsEl = document.getElementById('props');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const visibleChain = o => { for (let n=o; n; n=n.parent) if (!n.visible) return false; return o.material ? o.material.visible !== false : true; };
+const clipped = p => renderer.clippingPlanes.some(pl => pl.distanceToPoint(p) < 0);
+function clearSel(){ if (hl){ scene.remove(hl); hl = null; } }
+function emptyProps(){
+  propsEl.innerHTML = '<div class="ptype"><div class="ic">3D</div><div><b>Vista 3D</b><span>Ningún elemento seleccionado</span></div></div><div class="pal" style="color:var(--muted)">Haz clic en un elemento del modelo para ver sus propiedades.</div>';
+}
+function select(hit){
+  clearSel();
+  const o = hit.object, mx = new THREE.Matrix4(); let d;
+  if (o.isInstancedMesh){ d = o.userData.infos[hit.instanceId]; o.getMatrixAt(hit.instanceId, mx); mx.premultiply(o.matrixWorld); }
+  else { d = o.userData; mx.copy(o.matrixWorld); }
+  hl = new THREE.Mesh(o.geometry, hlMat); hl.matrixAutoUpdate = false; hl.matrix.copy(mx);
+  scene.add(hl);
+  propsEl.innerHTML = `<div class="ptype"><div class="ic">${esc((d.cat||'').slice(0,3).toUpperCase())}</div><div><b>${esc(d.type)}</b><span>${esc(d.cat)}</span></div></div>
+    <table class="props">${(d.sections||[]).map(([h, rows]) => `<tr><th colspan="2">${esc(h)}</th></tr>` + rows.map(([k,v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')).join('')}</table>`;
+  const det = propsEl.closest('details'); if (det) det.open = true;
+}
+renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX-down[0], e.clientY-down[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(pickables.filter(visibleChain), false).filter(h => !clipped(h.point));
+  const isConc = h => h.object.material === M.conc || h.object.material === M.lean;
+  let hit = hits[0];
+  if (hit && isConc(hit) && M.conc.transparent){ const inner = hits.find(h => !isConc(h)); if (inner) hit = inner; }
+  if (hit) select(hit); else { clearSel(); emptyProps(); }
+});
+
+/* ================= Fondo degradado ================= */
+function gradientTex(top, mid, bottom){
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0,0,0,512);
+  gr.addColorStop(0, top); gr.addColorStop(.58, mid); gr.addColorStop(.6, bottom); gr.addColorStop(1, bottom);
+  g.fillStyle = gr; g.fillRect(0,0,4,512);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+function applyTheme(){
+  const dark = cssv('--panel').toLowerCase() === '#262b33';
+  scene.background = dark ? gradientTex('#2a333d', '#48525d', '#3b3e42') : gradientTex('#a9c3db', '#eef2f6', '#d7d9db');
+  edgeMat.color.setHex(dark ? 0x05070a : 0x000000);
+}
+applyTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+new MutationObserver(applyTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+/* ================= ViewCube ================= */
+const vcHost = document.getElementById('viewcube');
+const vcR = new THREE.WebGLRenderer({antialias:true, alpha:true});
+vcR.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+vcHost.appendChild(vcR.domElement);
+const vcScene = new THREE.Scene(), vcCam = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+vcScene.add(new THREE.AmbientLight(0xffffff, .85)); const vcl = new THREE.DirectionalLight(0xffffff, .35); vcl.position.set(2,3,4); vcScene.add(vcl);
+function faceTex(label){
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f2f4f6'; g.fillRect(0,0,256,256);
+  g.strokeStyle = '#8a929b'; g.lineWidth = 8; g.strokeRect(4,4,248,248);
+  g.fillStyle = '#3a414a'; g.font = '600 34px "Segoe UI","Open Sans",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(label, 128, 130);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+const faceDefs = [['DERECHA',[1,0,0]],['IZQUIERDA',[-1,0,0]],['SUPERIOR',[0,1,0]],['INFERIOR',[0,-1,0]],['FRONTAL',[0,0,1]],['POSTERIOR',[0,0,-1]]];
+const cube = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), faceDefs.map(([l]) => new THREE.MeshLambertMaterial({map:faceTex(l)})));
+cube.add(new THREE.LineSegments(new THREE.EdgesGeometry(cube.geometry), new THREE.LineBasicMaterial({color:0x6b737c})));
+vcScene.add(cube);
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.05, 48), new THREE.MeshBasicMaterial({color:0x9aa3ad, side:THREE.DoubleSide, transparent:true, opacity:.7}));
+ring.rotation.x = -Math.PI/2; ring.position.y = -0.52; vcScene.add(ring);
+function vcSize(){ const s = vcHost.clientWidth; vcR.setSize(s, s); }
+vcSize();
+const vcRay = new THREE.Raycaster();
+vcR.domElement.addEventListener('click', e => {
+  const r = vcR.domElement.getBoundingClientRect();
+  const p = new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  vcRay.setFromCamera(p, vcCam);
+  const h = vcRay.intersectObject(cube, false)[0]; if (!h) return;
+  const nrm = h.face.normal.clone();
+  // Esquinas y aristas: combinar normales según la posición del clic en la cara
+  const lp = h.point.clone();
+  ['x','y','z'].forEach(ax => { if (Math.abs(nrm[ax]) < .5 && Math.abs(lp[ax]) > 0.3) nrm[ax] = Math.sign(lp[ax]); });
+  nrm.normalize();
+  if (Math.abs(nrm.y) > 0.99) nrm.z += 0.002;
+  const dist = camera.position.distanceTo(controls.target);
+  moveTo(controls.target.clone().addScaledVector(nrm.normalize(), dist), controls.target.clone());
+  document.getElementById('tabName').textContent = 'Vista 3D: {3D}';
+});
+
+/* ================= Menú móvil ================= */
+const side = document.getElementById('side'), menuBtn = document.getElementById('menuBtn');
+menuBtn.addEventListener('click', () => { const o = side.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); menuBtn.textContent = o ? 'Cerrar' : 'Paletas'; });
+
+/* ================= Bucle ================= */
+function resize(){ const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix(); vcSize(); }
+new ResizeObserver(resize).observe(host); resize();
+goView('iso', true);
+const ease = t => t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+const tmp = new THREE.Vector3();
+renderer.setAnimationLoop(now => {
+  if (tween){
+    const k = Math.min(1, (now - tween.t0)/tween.d), e = ease(k);
+    camera.position.lerpVectors(tween.from.p, tween.to.p, e);
+    controls.target.lerpVectors(tween.from.t, tween.to.t, e);
+    if (k >= 1) tween = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  tmp.copy(camera.position).sub(controls.target).normalize().multiplyScalar(3.4);
+  vcCam.position.copy(tmp); vcCam.up.copy(camera.up); vcCam.lookAt(0,0,0);
+  vcR.render(vcScene, vcCam);
+});
+})();
+</script>
+
+</body></html>

@@ -10,7 +10,8 @@ const CONFIG = {
   email: 'maguayo@mgingenieria.cl',
 
   /* ---- Cotizador estimativo ----------------------------------
-     Precios base en pesos, tomados de la tabla de tarifas 2026.
+     Precios base en pesos, tomados de la tabla vigente del sistema de
+     cotizaciones (diciembre 2026).
      Cada fila es un tramo de superficie; el orden de los precios
      sigue al de MATERIALES.
 
@@ -25,26 +26,39 @@ const CONFIG = {
   ufValor: 41146.83,
   ufApi: 'https://mindicador.cl/api/uf',
 
-  materiales: ['sip', 'metalcon', 'albanileria', 'piedra', 'hormigon', 'acero', 'mixto'],
+  materiales: ['sip', 'metalcon', 'madera', 'albanileria', 'piedra', 'hormigon', 'acero', 'mixto'],
 
+  // Precio de tabla = valor al cliente en el tope de cada tramo, con planos
+  // en AutoCAD incluidos (neto, 1 piso). Entre un tope y el siguiente el
+  // valor sube en línea recta, igual que en el sistema de cotizaciones de
+  // la oficina, para que no haya saltos al cambiar de tramo.
   // Proyectos habitacionales y similares
   habitacional: [
-    { hasta:  30, precios: [ 450000,  500000,  560000,  560000,  650000,  620000,  700000] },
-    { hasta:  60, precios: [ 580000,  650000,  720000,  720000,  850000,  820000,  950000] },
-    { hasta:  99, precios: [ 700000,  780000,  860000,  860000, 1000000,  960000, 1150000] },
-    { hasta: 120, precios: [ 780000,  850000,  920000,  920000, 1100000, 1050000, 1250000] },
-    { hasta: 160, precios: [ 900000,  990000, 1080000, 1080000, 1300000, 1250000, 1500000] },
-    { hasta: 220, precios: [1100000, 1200000, 1320000, 1320000, 1600000, 1550000, 1850000] },
-    { hasta: 300, precios: [1350000, 1480000, 1620000, 1620000, 1950000, 1900000, 2250000] },
-    { hasta: 400, precios: [1650000, 1800000, 1950000, 1950000, 2350000, 2350000, 2700000] },
-    { hasta: 500, precios: [1950000, 2100000, 2300000, 2300000, 2750000, 2800000, 3200000] }
+    { hasta:  30, precios: [ 350000,  380000,  400000,  410000,  410000,  475000,  455000,  515000] },
+    { hasta:  60, precios: [ 415000,  450000,  470000,  485000,  485000,  560000,  540000,  610000] },
+    { hasta:  80, precios: [ 480000,  520000,  545000,  560000,  560000,  650000,  625000,  700000] },
+    { hasta: 100, precios: [ 550000,  600000,  630000,  650000,  650000,  750000,  720000,  810000] },
+    { hasta: 120, precios: [ 645000,  700000,  735000,  755000,  755000,  875000,  840000,  945000] },
+    { hasta: 150, precios: [ 735000,  800000,  840000,  865000,  865000, 1000000,  960000, 1080000] },
+    { hasta: 200, precios: [ 920000, 1000000, 1050000, 1080000, 1080000, 1250000, 1200000, 1350000] },
+    { hasta: 300, precios: [1195000, 1300000, 1365000, 1405000, 1405000, 1625000, 1560000, 1755000] },
+    { hasta: 400, precios: [1470000, 1600000, 1680000, 1730000, 1730000, 2000000, 1920000, 2160000] },
+    { hasta: 500, precios: [1750000, 1900000, 1995000, 2050000, 2050000, 2375000, 2280000, 2565000] }
   ],
 
-  // Ampliaciones de vivienda (tabla propia, solo bajo 100 m²)
+  // Ampliaciones de vivienda: tabla propia bajo 100 m²; desde ahí siguen
+  // los mismos valores de vivienda.
   ampliacion: [
-    { hasta:  30, precios: [ 450000,  500000,  560000,  560000,  650000,  620000,  700000] },
-    { hasta:  60, precios: [ 650000,  720000,  800000,  800000,  950000,  900000, 1050000] },
-    { hasta:  99, precios: [ 820000,  920000, 1020000, 1020000, 1200000, 1150000, 1350000] }
+    { hasta:  30, precios: [ 400000,  435000,  460000,  470000,  470000,  545000,  525000,  590000] },
+    { hasta:  60, precios: [ 475000,  515000,  545000,  560000,  560000,  645000,  620000,  700000] },
+    { hasta:  80, precios: [ 550000,  600000,  630000,  645000,  645000,  750000,  720000,  805000] },
+    { hasta:  99, precios: [ 635000,  690000,  725000,  745000,  745000,  860000,  830000,  930000] },
+    { hasta: 120, precios: [ 645000,  700000,  735000,  755000,  755000,  875000,  840000,  945000] },
+    { hasta: 150, precios: [ 735000,  800000,  840000,  865000,  865000, 1000000,  960000, 1080000] },
+    { hasta: 200, precios: [ 920000, 1000000, 1050000, 1080000, 1080000, 1250000, 1200000, 1350000] },
+    { hasta: 300, precios: [1195000, 1300000, 1365000, 1405000, 1405000, 1625000, 1560000, 1755000] },
+    { hasta: 400, precios: [1470000, 1600000, 1680000, 1730000, 1730000, 2000000, 1920000, 2160000] },
+    { hasta: 500, precios: [1750000, 1900000, 1995000, 2050000, 2050000, 2375000, 2280000, 2565000] }
   ],
 
   // Adicionales que se calculan como porcentaje del proyecto, con mínimo
@@ -237,15 +251,23 @@ function pintarSlider() {
   qM2.style.setProperty('--pct', pct + '%');
 }
 
-/* Precio base de tabla: primer tramo cuyo tope cubre la superficie.
+/* Precio base de tabla. El primer tramo es un mínimo fijo; en los demás el
+   valor se interpola entre el tope del tramo anterior y el del actual.
    Devuelve null si la obra queda fuera de tabla (se cotiza caso a caso). */
 function precioBase(tipo, m2, material) {
   const tabla = CONFIG[tipo];
   const col = CONFIG.materiales.indexOf(material);
   if (!tabla || col < 0) return null;
 
-  const tramo = tabla.find(t => m2 <= t.hasta);
-  return tramo ? tramo.precios[col] : null;
+  const i = tabla.findIndex(t => m2 <= t.hasta);
+  if (i < 0) return null;
+  if (i === 0) return tabla[0].precios[col];
+
+  const ant = tabla[i - 1], act = tabla[i];
+  const desde = ant.precios[col];
+  const hasta = Math.max(act.precios[col], desde);
+  const t = Math.min(1, Math.max(0, (m2 - ant.hasta) / (act.hasta - ant.hasta)));
+  return Math.round((desde + (hasta - desde) * t) / 1000) * 1000;
 }
 
 function fueraDeTabla(mensaje) {
@@ -265,9 +287,7 @@ function calcular() {
   const base = precioBase(qTipo.value, m2, qMat.value);
 
   if (base === null) {
-    fueraDeTabla(qTipo.value === 'ampliacion'
-      ? 'Las ampliaciones sobre 99 m² las cotizamos caso a caso. Escríbenos y te respondemos con un valor cerrado.'
-      : 'Sobre 500 m² el valor depende mucho del proyecto. Cuéntanos los detalles y te cotizamos.');
+    fueraDeTabla('Sobre 500 m² el valor depende mucho del proyecto. Cuéntanos los detalles y te cotizamos.');
     return;
   }
 
@@ -564,5 +584,23 @@ document.getElementById('btnCopy')?.addEventListener('click', async () => {
 document.querySelectorAll('#requestForm input[name="servicio"]').forEach(chk => {
   chk.addEventListener('change', () => {
     if (serviciosElegidos().length) setError('servicio', '');
+  });
+});
+
+/* ============================================================
+   Proyectos: el modelo 3D se carga recién cuando se pide
+   ------------------------------------------------------------
+   Cada tarjeta muestra una imagen del modelo. Al apretar
+   "Explorar en 3D" se reemplaza por el visor interactivo, así
+   la página no descarga los modelos si nadie los abre.
+   ============================================================ */
+document.querySelectorAll('.proj-stage[data-modelo]').forEach(stage => {
+  stage.querySelector('.proj-play')?.addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.src = stage.dataset.modelo;
+    frame.title = stage.dataset.titulo || 'Modelo 3D';
+    frame.allow = 'fullscreen';
+    stage.replaceChildren(frame);
+    frame.focus();
   });
 });

@@ -16,6 +16,8 @@ assets/img/logo-mg.png           Monograma MG de la cabecera
 assets/img/logo-mg-lockup.png    Logo completo del pie de página
 assets/img/favicon.png           Ícono de la pestaña del navegador
 assets/img/og.jpg                Imagen que se ve al compartir el sitio en redes
+assets/img/proy-*.jpg            Portadas de los modelos 3D de cada proyecto
+proyectos/*.html                 Visor 3D interactivo de cada proyecto
 CNAME                            El dominio, para GitHub Pages. No borrar
 construir.py                     Arma la versión de un solo archivo
 mg-ingenieria.html               Versión de un solo archivo, para abrir sin internet
@@ -30,11 +32,25 @@ mg-ingenieria.html               Versión de un solo archivo, para abrir sin int
 3. **Servicios** — Cálculos estructurales, Planos estructurales, Supervisión técnica,
    Asesoría profesional, Optimización de recursos
 4. **Proceso** — las 4 etapas del trabajo
-5. **Cotizador estimativo** — entrega un rango referencial al instante
-6. **Solicitud de servicio** — formulario que se envía por WhatsApp o correo
-7. **Preguntas frecuentes**
-8. **Contacto** — WhatsApp, correo, ubicación y horario
-9. **Botón flotante de WhatsApp** siempre visible
+5. **Proyectos realizados** — una tarjeta por proyecto con su ficha técnica y el modelo
+   estructural 3D, que se abre ahí mismo con "Explorar en 3D"
+6. **Cotizador estimativo** — entrega un rango referencial al instante
+7. **Solicitud de servicio** — formulario que se envía por WhatsApp o correo
+8. **Preguntas frecuentes**
+9. **Contacto** — WhatsApp, correo, ubicación y horario
+10. **Botón flotante de WhatsApp** siempre visible
+
+## Cómo agregar un proyecto
+
+1. Copia el visor 3D del proyecto a `proyectos/nombre-del-proyecto.html`.
+2. Guarda una imagen del modelo como `assets/img/proy-nombre.jpg` (1280×800). El nombre no
+   puede llevar carpetas: `construir.py` solo incrusta imágenes sueltas en `assets/img/`.
+3. En `index.html`, sección Proyectos, duplica un `<article class="proj">` y cambia textos,
+   imagen y ruta del modelo. Agrega `proj-rev` para alternar el lado de la imagen.
+4. Si el proyecto tiene render de arquitectura, va como una segunda pestaña junto a
+   "Modelo estructural 3D".
+
+No publiques direcciones de clientes particulares: usa el nombre del proyecto.
 
 ## Cómo llegan las solicitudes
 
@@ -58,7 +74,7 @@ whatsapp: '56996761602',        // sin "+" ni espacios
 email:    'maguayo@mgingenieria.cl',
 ufValor:  41146.83,             // solo respaldo: la UF se consulta sola
 habitacional: [ ... ],          // tabla de precios por tramo y materialidad
-ampliacion:   [ ... ],          // tabla propia, bajo 100 m²
+ampliacion:   [ ... ],          // tabla propia bajo 100 m², luego igual a vivienda
 adicionales:  { eett: {...}, cubicacion: {...} },
 holgura: 0.25                   // cuánto se abre el rango hacia arriba
 ```
@@ -79,9 +95,12 @@ Después de cualquier cambio, regenera la versión de un solo archivo con `pytho
 
 ### Qué precios están publicados y cuáles no
 
-El cotizador usa los **precios base** de la tabla de tarifas 2026 para proyectos
-habitacionales y ampliaciones, más dos adicionales (especificaciones técnicas y cubicación
-de materiales).
+El cotizador usa los **precios al cliente** de la tabla vigente del sistema de cotizaciones
+de la oficina (diciembre 2026) para proyectos habitacionales y ampliaciones, más dos
+adicionales (especificaciones técnicas y cubicación de materiales). Cada precio es el valor
+en el tope del tramo, con planos en AutoCAD incluidos, neto y para 1 piso. Entre un tope y
+el siguiente el valor se interpola en línea recta, igual que en el sistema, así no hay
+saltos al cambiar de tramo. Muros de piedra usa los valores de albañilería confinada.
 
 **Deliberadamente no incluye nada de uso interno**: ni factores de ajuste, ni criterios de
 recargo, ni precios objetivo. Este archivo lo puede abrir cualquiera desde el navegador,
@@ -92,11 +111,11 @@ esas consultas se canalizan por el formulario.
 
 El resultado se muestra como **un rango que parte en el precio de tabla y se abre un 25%
 hacia arriba** (`holgura`), nunca por debajo, para dejar espacio a alcance, antecedentes y
-condiciones de cada obra. Fuera de tabla —sobre 500 m², o ampliaciones sobre 99 m²— muestra
-"A convenir" e invita a escribir.
+condiciones de cada obra. Sobre 500 m² muestra "A convenir" e invita a escribir.
 
-Las tarifas publicadas se revisaron una por una contra la tabla 2026. Cuando cambien los
-precios, hay que actualizarlas en `CONFIG` y volver a publicar.
+Las tarifas publicadas se compararon caso a caso contra el sistema de cotizaciones
+(vivienda y ampliación, 20 a 500 m², todas las materialidades) y coinciden. Cuando cambien
+los precios en el sistema, hay que actualizarlas en `CONFIG` y volver a publicar.
 
 ### El valor de la UF se actualiza solo
 

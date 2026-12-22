@@ -22,13 +22,16 @@ React, casi siempre la respuesta correcta es que no.
 
 ```
 index.html              Toda la página: portada, valores, servicios, proceso,
-                        cotizador, formulario, preguntas frecuentes, contacto
+                        proyectos, cotizador, formulario, preguntas frecuentes, contacto
 assets/css/styles.css   Estilos. Los colores y medidas son variables CSS en :root
 assets/js/main.js       Comportamiento. El bloque CONFIG del inicio manda sobre todo
 assets/img/logo-mg.png          Monograma MG, fondo transparente (cabecera)
 assets/img/logo-mg-lockup.png   Logo completo con texto (pie de página)
 assets/img/favicon.png          Ícono de pestaña
 assets/img/og.jpg               Imagen para redes sociales, 1200×630
+assets/img/proy-*.jpg           Portada de cada modelo 3D (sin carpetas: construir.py no las ve)
+proyectos/*.html        Visores 3D de proyectos, copias en modo presentación de los
+                        modelos de la oficina. Se abren en un iframe al pedirlos
 CNAME                   El dominio, para GitHub Pages. No borrar
 construir.py            Arma mg-ingenieria.html (versión de un solo archivo)
 _config.yml             Excluye la documentación y construir.py de la publicación
@@ -152,7 +155,5 @@ una página nueva, hay que sumarla al sitemap.
 - **Correo con el dominio.** Ya está en Google Workspace: el contacto del sitio es
   `maguayo@mgingenieria.cl`, y el DNS tiene MX, SPF y DKIM. Falta el registro DMARC
   (`_dmarc`), que ayuda a que los correos de la oficina no caigan en spam.
-- **Ampliaciones sobre 99 m².** Hoy muestran "A convenir" porque la tabla de ampliaciones
-  llega hasta ahí. Falta decidir si deberían caer en la tabla habitacional.
 - **Logo para fondos claros.** El logo actual es claro sobre oscuro y desaparece en blanco.
   Si alguna sección nueva tiene fondo claro, hace falta una variante.

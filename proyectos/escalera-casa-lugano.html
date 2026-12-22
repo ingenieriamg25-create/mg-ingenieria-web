@@ -1,0 +1,595 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Escalera metálica · Modelo estructural · MG Ingeniería</title><meta name="robots" content="noindex">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: visor 3D a la izquierda + ficha técnica a la derecha (apilado en móvil), estilo lámina de taller */
+:root{
+  --bg:#eef0ee; --panel:#f8f9f7; --fg:#1d2124; --muted:#5d666b; --line:#cfd5d3;
+  --accent:#c4561f; --scene:#e3e6e3; --chip:#e4e8e6;
+  --f-display:"IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15181a; --panel:#1c2023; --fg:#e6e9e7; --muted:#9aa4a8; --line:#30373b;
+  --accent:#e8814a; --scene:#1f2427; --chip:#262c30; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#15181a; --panel:#1c2023; --fg:#e6e9e7; --muted:#9aa4a8; --line:#30373b;
+  --accent:#e8814a; --scene:#1f2427; --chip:#262c30; color-scheme:dark }
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-display);font-size:15px;line-height:1.45}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0;min-height:100%;
+  padding-left:max(0px, env(safe-area-inset-left,0px));padding-right:max(0px, env(safe-area-inset-right,0px))}
+.stage{position:relative;min-height:560px;height:100vh;max-height:100%;background:var(--scene);overflow:hidden}
+#c{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;left:max(16px, env(safe-area-inset-left,0px));top:16px;right:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;pointer-events:none}
+.titleblock{pointer-events:auto;background:var(--panel);border:1px solid var(--line);padding:10px 14px;display:grid;gap:2px}
+.titleblock h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.01em;text-wrap:balance}
+.titleblock .sub{font-family:var(--f-mono);font-size:11px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.controls{position:absolute;left:max(16px, env(safe-area-inset-left,0px));bottom:16px;right:16px;display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:500 13px var(--f-display);color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:7px 11px;cursor:pointer;border-radius:2px}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-pressed="true"]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sep{width:1px;background:var(--line);margin:0 4px}
+.lbl{position:absolute;transform:translate(-50%,-100%);font:500 11px var(--f-mono);color:var(--fg);background:var(--panel);border:1px solid var(--line);padding:2px 6px;white-space:nowrap;pointer-events:none;letter-spacing:.02em}
+.lbl::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:10px;background:var(--muted)}
+.lbl.hot{border-color:var(--accent);color:var(--accent)}
+.hint{position:absolute;right:16px;top:16px;font:400 11px var(--f-mono);color:var(--muted);text-align:right;pointer-events:none}
+aside{background:var(--panel);border-left:1px solid var(--line);padding-block:20px 28px;padding-left:20px;padding-right:max(20px, env(safe-area-inset-right,0px));overflow:auto;max-height:100vh}
+aside h2{font-size:12px;font-family:var(--f-mono);font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:22px 0 8px}
+aside h2:first-child{margin-top:0}
+.geo{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.geo div{background:var(--panel);padding:8px 10px}
+.geo b{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.geo span{font:400 11px var(--f-mono);color:var(--muted)}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid var(--line)}
+.parts li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:9px 4px;border-bottom:1px solid var(--line);cursor:default}
+.parts li:hover,.parts li.hot{background:var(--chip)}
+.sw{width:10px;height:10px;border-radius:1px;align-self:center}
+.parts .n{font-weight:600}
+.parts .s{display:block;font:400 12px var(--f-mono);color:var(--muted);margin-top:2px}
+.parts .fu{font:500 12px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:14px 0 0}
+.badge{display:inline-block;font:500 11px var(--f-mono);border:1px solid var(--accent);color:var(--accent);padding:1px 6px;margin-left:6px;letter-spacing:.04em}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-family:var(--f-mono);padding:24px;text-align:center}
+@media (max-width: 900px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  .stage{height:70vh;min-height:380px}
+  aside{border-left:0;border-top:1px solid var(--line);max-height:none;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<style id="mg-poster">html.poster .mg-chip,html.poster .vcbar,html.poster #viewcube,html.poster #home,html.poster .hud,html.poster .controls,html.poster .hint{display:none!important}html.poster #view{inset:0!important}</style>
+<script>if(location.hash==='#poster')document.documentElement.classList.add('poster')</script>
+<style id="mg-embed">
+.mg-unused{position:absolute;left:14px;top:14px;z-index:6;background:rgba(6,21,48,.88);color:#fff;padding:9px 14px;border-left:3px solid #c8952f;font-family:Montserrat,'Segoe UI',Arial,sans-serif;pointer-events:none;max-width:calc(100% - 160px)}
+.mg-unused b{display:block;font-size:14px;letter-spacing:.02em}.mg-unused span{display:block;font-size:11px;color:#e6bd6d;margin-top:2px;letter-spacing:.06em;text-transform:uppercase}
+
+.wrap{grid-template-columns:1fr!important}
+aside{display:none!important}
+.stage{height:100vh!important;min-height:0!important}
+.titleblock{background:rgba(6,21,48,.88)!important;color:#fff;border:0!important;border-left:3px solid #c8952f!important}
+.titleblock .sub{color:#e6bd6d!important}
+.btn[aria-pressed="true"]{background:#0a1f44!important;border-color:#0a1f44!important;color:#fff!important}
+.btn:hover{border-color:#c8952f!important}
+</style>
+<div class="wrap">
+  <section class="stage" aria-label="Modelo 3D de la escalera">
+    <canvas id="c"></canvas>
+    <div id="labels"></div>
+    <div class="hud">
+      <div class="titleblock">
+        <h1>Escalera metálica · Casa Lugano</h1>
+        <div class="sub">Escalera 1 · patio +0,16 → corredor +3,74 · A36 · ASD</div>
+      </div>
+    </div>
+    <div class="hint">Arrastra para girar · rueda o pellizco para acercar</div>
+    <div class="controls" role="toolbar" aria-label="Vistas y capas">
+      <button class="btn" id="v-persp" aria-pressed="true">Perspectiva</button>
+      <button class="btn" id="v-planta" aria-pressed="false">Planta</button>
+      <button class="btn" id="v-elev" aria-pressed="false">Elevación</button>
+      <label class="selwrap" for="closeup"><span>Ver unión</span>
+        <select id="closeup" class="btn">
+          <option value="">—</option>
+          <option value="u8">U8 Anclaje al 2º piso</option>
+          <option value="u9">U9 Plataforma a vigas existentes</option>
+          <option value="u10">U10 Cabeza de P3</option>
+          <option value="u3">U3 Rodilla de zanca</option>
+          <option value="u5">U4·U7 Horquilla apernada a P5</option><option value="u12">U12 Amarre lateral a P5</option><option value="ubar">Pie de baranda sobre el ala</option>
+          <option value="u6">Nudo P1 (zancas y VD-3)</option>
+          <option value="u1">U1·U2 Peldaño</option>
+          <option value="u11">U11 Pie de zanca</option><option value="arm">Enfierradura FB</option><option value="armp">Enfierradura F-P1</option>
+        </select>
+      </label>
+      <span class="sep" aria-hidden="true"></span>
+      <button class="btn" id="t-fund" aria-pressed="false">Ver fundaciones</button>
+      <button class="btn" id="t-losa" aria-pressed="true">Existente</button>
+      <button class="btn" id="t-bar" aria-pressed="true">Barandas</button>
+      <button class="btn" id="t-lbl" aria-pressed="false">Etiquetas</button>
+    </div>
+  </section>
+
+  <aside>
+    <h2>Geometría</h2>
+    <div class="geo">
+      <div><b>20 × 179</b><span>contrahuellas, mm</span></div>
+      <div><b>300</b><span>huella, mm (OGUC ≥ 280)</span></div>
+      <div><b>1,00 m</b><span>ancho libre</span></div>
+      <div><b>3,58 m</b><span>desnivel</span></div>
+      <div><b>11 + 9</b><span>contrahuellas por tramo</span></div>
+      <div><b>+1,97</b><span>nivel del descanso</span></div>
+    </div>
+
+    <h2>Elementos · uso de capacidad ASD</h2>
+    <ul class="parts" id="parts"></ul>
+
+    <h2>Planilla de armaduras · A630-420H</h2>
+    <style>
+      .sched{width:100%;border-collapse:collapse;font:400 11px var(--f-mono);font-variant-numeric:tabular-nums}
+      .sched th{font-weight:500;color:var(--muted);text-align:left;border-bottom:1px solid var(--line);padding:4px 4px}
+      .sched td{border-bottom:1px solid var(--line);padding:4px 4px;vertical-align:top}
+      .sched td.r,.sched th.r{text-align:right}
+      .sched .mk{display:inline-block;min-width:26px;padding:1px 4px;border-radius:3px;color:#fff;text-align:center;font-weight:600}
+      .sched tfoot td{font-weight:600;border-bottom:0}
+      .sched .el td{color:var(--muted);padding-top:10px;border-bottom:0}
+    </style>
+    <table class="sched" id="sched"></table>
+    <p class="note">Recubrimiento 50 mm en zapatas (sobre emplantillado de 50 mm) y 30 mm en pedestales. Ganchos normales ACI 25.3: 90° con extensión 12·db; estribos con ganchos de 135° y extensión 6·db ≥ 75 mm. Diámetro interior de doblado 6·db (φ8 a φ16). Largos de desarrollo medidos en el eje de la barra.</p>
+
+    <p class="note">Variante con zancas en tubo 200×50×4. Perfiles en sección real (tubo 200×50×4, C200×75×5, C150×50×3) con sus cortes: inglete en la rodilla, a plomo arriba y horizontal al pie. Las placas de unión van en color óxido, los pernos en gris claro y las soldaduras en amarillo. Lo existente del proyecto Casa Lugano (pilares P5, vigas del corredor, fundaciones FA) va en gris.</p>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const PARTS = [
+  {k:'zanca', n:'Zancas', s:'Tubo 200×50×4 · tramo 1 quebradas', fu:'0,47', c:'#2b2f33'},
+  {k:'peld',  n:'Peldaños', s:'2 C150×50×3 rellenos de hormigón', fu:'0,61', c:'#3c4247'},
+  {k:'desc',  n:'Descanso', s:'PL 6 diamantada · VD-1 tubo 200×100×4 · VD-3 tubo 200×50×4', fu:'0,74', c:'#4a5157'},
+  {k:'cuadro',n:'Plataforma de llegada', s:'V-C1 C200×75×5 · V-C2 tubo 200×50×4 · C100×50×3@400', fu:'0,13', c:'#363b40'},
+  {k:'p3',    n:'Pilares nuevos P1 y P3', s:'P1 tubo 100×100×3 (sobresale 0,90 m) · P3 100×100×4', fu:'0,17', c:'#24282c'},
+  {k:'union', n:'Placas, ángulos y horquillas', s:'PL 10 · L50×50×5 · horquillas apernadas a P5', fu:'0,37', c:'#9a5b2e'},
+  {k:'perno', n:'Pernos', s:'Solo a P5 existentes (M16 pasantes, M12) y anclajes F1554', fu:'0,18', c:'#c9cdd1'},
+  {k:'sold',  n:'Soldaduras', s:'Filete E70XX 3–5 mm · CJP en rodilla', fu:'0,69', c:'#e0b13a'},
+  {k:'bar',   n:'Baranda', s:'Pie 50×50×3 soldado sobre la zanca, sin atiesador · h 1,10 m', fu:'0,66', c:'#2f3438'},
+  {k:'fund',  n:'Fundaciones nuevas', s:'FB 0,80×1,40×0,30 · F-P1 y F-P3 0,70×0,70×0,30 · emplantillado 5 cm', fu:'0,69', c:'#b5afa4'},
+  {k:'arm',   n:'Enfierradura A630-420H', s:'Colores por marca (ver planilla) · doble malla φ10@140 rec. 5 cm · pedestal 8φ12 + E φ8@150 rec. 3 cm', fu:'0,96', c:'#8a3d22'},
+  {k:'exist', n:'Existente (proyecto)', s:'P5 Ø5"×5 mm · vigas C200×75×5 · FA', fu:'—', c:'#a9afb4'},
+];
+const list=document.getElementById('parts');
+PARTS.forEach(p=>{ const li=document.createElement('li'); li.dataset.k=p.k;
+  li.innerHTML=`<span class="sw" style="background:${p.c}"></span><span><span class="n">${p.n}</span><span class="s">${p.s}</span></span><span class="fu">${p.fu}</span>`; list.appendChild(li); });
+if(!window.THREE){ document.querySelector('.stage').insertAdjacentHTML('beforeend','<div class="err">No se pudo cargar el visor 3D.</div>'); return; }
+
+const V=(a)=>Array.isArray(a)?new THREE.Vector3(a[0],a[1],a[2]):a.clone();
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.localClippingEnabled=true;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(38,1,0.02,200);
+const controls=new THREE.OrbitControls(camera,canvas); controls.enableDamping=true; controls.dampingFactor=0.08;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(-4,9,-3); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30}); sun.target.position.set(2,1.5,2); scene.add(sun); scene.add(sun.target);
+const fill=new THREE.DirectionalLight(0xffffff,0.4); fill.position.set(7,4,8); scene.add(fill);
+
+// ---------- materiales y grupos
+const groups={}, matsOf={}, baseMat={};
+PARTS.forEach(p=>{ groups[p.k]=new THREE.Group(); scene.add(groups[p.k]); matsOf[p.k]=[];
+  const conc=p.k==='fund', met=['zanca','peld','desc','cuadro','p3','union','perno','bar','arm'].includes(p.k);
+  baseMat[p.k]=new THREE.MeshStandardMaterial({color:new THREE.Color(p.c).convertSRGBToLinear(),metalness:met?0.45:(p.k==='perno'?0.7:0.1),roughness:conc?0.95:(p.k==='sold'?0.6:0.5)}); });
+baseMat.fund.transparent=true; baseMat.fund.opacity=0.32; baseMat.fund.depthWrite=false;   // hormigón translúcido para ver la enfierradura
+function M(k,clips){ const m=baseMat[k].clone(); if(clips){ m.clippingPlanes=clips; m.clipShadows=true; m.side=THREE.DoubleSide; } matsOf[k].push(m); return m; }
+const hormMat=new THREE.MeshStandardMaterial({color:new THREE.Color('#c3beb4').convertSRGBToLinear(),roughness:0.95});
+const woodMat=new THREE.MeshStandardMaterial({color:new THREE.Color('#a47b52').convertSRGBToLinear(),roughness:0.85});
+const slabMat=new THREE.MeshStandardMaterial({color:new THREE.Color('#c9c5bd').convertSRGBToLinear(),roughness:0.9,transparent:true,opacity:0.55});
+const brickMat=new THREE.MeshStandardMaterial({color:new THREE.Color('#9a4a35').convertSRGBToLinear(),roughness:0.95});
+const ctx=new THREE.Group(); scene.add(ctx);   // contexto existente no estructural (losas)
+
+function add(k,mesh,parent){ mesh.castShadow=true; mesh.receiveShadow=true; (parent||groups[k]).add(mesh); return mesh; }
+function box(k,w,h,d,x,y,z,mat,parent){ return add(k,new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||M(k)),parent).translateX(x).translateY(y).translateZ(z); }
+// barra entre dos puntos (sección w x h), "side" horizontal
+function bar(k,p0,p1,w,h,mat,parent){
+  const a=V(p0), b=V(p1), d=b.clone().sub(a), L=d.length(); d.normalize();
+  let side=new THREE.Vector3().crossVectors(new THREE.Vector3(0,1,0),d); if(side.lengthSq()<1e-6) side.set(1,0,0); side.normalize();
+  const m=new THREE.Mesh(new THREE.BoxGeometry(L,h,w),mat||M(k));
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(d,new THREE.Vector3().crossVectors(side,d),side));
+  m.position.copy(a).add(b).multiplyScalar(0.5); return add(k,m,parent);
+}
+function cyl(k,p0,p1,r,mat,seg,parent){
+  const a=V(p0), b=V(p1), d=b.clone().sub(a), L=d.length();
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,seg||14),mat||M(k));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize()); m.position.copy(a).add(b).multiplyScalar(0.5); return add(k,m,parent);
+}
+// perno: vástago + cabeza y tuerca hexagonales (eje p0->p1)
+function bolt(p0,p1,d,parent){ const a=V(p0), b=V(p1), u=b.clone().sub(a).normalize();
+  cyl('perno',a,b,d/2,null,10,parent);
+  cyl('perno',a.clone().addScaledVector(u,-0.008),a,d*0.85,null,6,parent);
+  cyl('perno',b,b.clone().addScaledVector(u,0.01),d*0.85,null,6,parent); }
+function weld(p0,p1,s,parent){ return bar('sold',p0,p1,s||0.006,s||0.006,null,parent); }
+function weldRect(c,ax,u,v,w,h,s){ // rectángulo de cordón en plano (u,v) centrado en c
+  const C=V(c), U=V(u).normalize().multiplyScalar(w/2), W=V(v).normalize().multiplyScalar(h/2);
+  const P=[C.clone().add(U).add(W),C.clone().sub(U).add(W),C.clone().sub(U).sub(W),C.clone().add(U).sub(W)];
+  for(let i=0;i<4;i++) weld(P[i],P[(i+1)%4],s); }
+// perfil C extruido: H alto, B ala, t espesor; X=0 = cara posterior del alma; flip invierte el lado de las alas
+function cShape(H,B,t,flip){ const s=flip?-1:1;
+  let P=[[0,-H/2],[s*B,-H/2],[s*B,-H/2+t],[s*t,-H/2+t],[s*t,H/2-t],[s*B,H/2-t],[s*B,H/2],[0,H/2]];
+  if(flip) P=P.reverse(); const sh=new THREE.Shape(); sh.moveTo(P[0][0],P[0][1]); for(let i=1;i<P.length;i++) sh.lineTo(P[i][0],P[i][1]); sh.closePath(); return sh; }
+function tShape(H,B,t,flip){ const s=flip?-1:1, y1=0.125, y0=0.125-H, sh=new THREE.Shape();
+  const P=[[0,y0],[s*B,y0],[s*B,y1],[0,y1]]; sh.moveTo(P[0][0],P[0][1]); for(let i=1;i<4;i++) sh.lineTo(P[i][0],P[i][1]); sh.closePath();
+  const h=new THREE.Path(), Q=[[s*t,y0+t],[s*t,y1-t],[s*(B-t),y1-t],[s*(B-t),y0+t]]; h.moveTo(Q[0][0],Q[0][1]); for(let i=1;i<4;i++) h.lineTo(Q[i][0],Q[i][1]); h.closePath();
+  sh.holes.push(h); return sh; }
+function member(k,sec,p0,p1,up,flip,clips,parent){
+  const a=V(p0), b=V(p1), zA=b.clone().sub(a), L=zA.length(); zA.normalize();
+  const U=V(up||[0,1,0]); const yA=U.clone().sub(zA.clone().multiplyScalar(U.dot(zA))).normalize();
+  const xA=new THREE.Vector3().crossVectors(yA,zA);
+  const g=new THREE.ExtrudeGeometry(sec[3]==='T'?tShape(sec[0],sec[1],sec[2],flip):cShape(sec[0],sec[1],sec[2],flip),{depth:L,bevelEnabled:false,curveSegments:1});
+  const m=new THREE.Mesh(g,M(k,clips)); const T=new THREE.Matrix4().makeBasis(xA,yA,zA); T.setPosition(a); m.applyMatrix4(T); return add(k,m,parent);
+}
+const PL=(n,c)=>new THREE.Plane(V(n).normalize(),c);   // conserva puntos con n·p + c >= 0
+
+// ---------- geometría (m). x: tramo 1 · z: tramo 2 · y: altura sobre el patio
+const R=0.179, G=0.30, S=R/G, th=Math.atan(S), Hv=0.25/Math.cos(th);
+const C250=[0.25,0.05,0.005], C200=[0.20,0.075,0.005], C100=[0.10,0.05,0.003], TB=[0.20,0.05,0.004,'T'];   // TB: tubo 200x50x4, tope a ras del antiguo C250
+const yL=11*R, yTop=20*R;                 // 1.969 / 3.580
+const yS=yL-0.006;                        // tope de zancas y vigas del descanso (bajo PL 6)
+const Z2=1.05;                            // inicio tramo 2
+const xV=4.105;                           // cara posterior del alma de VD-1 (hacia los P5)
+const cx=4.265, rP5=0.0635;               // eje de pilares P5
+const zP5=[-0.025,1.485,2.245,2.955,4.715]; // ejes 6.0, 5.4, 5.3, 5.2, 5.1
+const yPin=0.21;
+const ymid1=(x)=>R+S*x+0.02-Hv/2;          // eje medio zanca tramo 1 (cara posterior)
+const ymid2=(z)=>yL+R+S*(z-Z2)+0.02-Hv/2;  // eje medio zanca tramo 2
+const xa=(yS-R-0.02)/S, xb=(yS-0.25-R-0.02+Hv)/S;       // inglete: borde superior / inferior
+const mN=new THREE.Vector3(-0.25, -(xb-xa), 0).normalize();   // normal a la línea de inglete, hacia -x
+const mC=-mN.dot(new THREE.Vector3(xa,yS,0));
+const yMidH=yS-0.125;                      // eje medio tramo horizontal (descanso)
+const xT0=xV-0.10, yTc=yS-0.10;            // VD-1 tubo 200x100x4: cara frontal (hacia las zancas) y eje
+
+// ===== Zancas quebradas del tramo 1 (ZQ-1 exterior z=0, ZQ-2 interior z=1.0) =====
+[[0,false],[1.0,true]].forEach(([z,flip])=>{
+  // ZQ-1 (exterior): quebrada con rodilla a inglete. ZQ-2 (interior): cortada en el pilar P1 (cara oeste x=2,90 / cara este x=3,00)
+  const keepIncl = flip ? [PL([0,1,0],-0.01), PL([1,0,0],0.05), PL([-1,0,0],2.89)] : [PL([0,1,0],-0.01), PL([1,0,0],0.05), PL(mN.toArray(),mC)];
+  member('zanca',TB,[-0.45,ymid1(-0.45),z],[3.25,ymid1(3.25),z],[0,1,0],flip,keepIncl);
+  if(flip){ member('zanca',TB,[3.01,yMidH,z],[xT0,yMidH,z],[0,1,0],flip);
+    const yt=R+S*2.89+0.02;
+    box('union',0.010,0.20/Math.cos(th),0.06,2.895,yt-0.10/Math.cos(th),z+0.025); box('union',0.010,0.20,0.06,3.005,yTc,z+0.025);   // placas extremas contra P1
+    [z-0.002,z+0.052].forEach(zz=>{ weld([2.9005,yt-0.20/Math.cos(th),zz],[2.9005,yt,zz],0.004); weld([3.0,yTc-0.10,zz],[3.0,yTc+0.10,zz],0.004); });
+  } else {
+  const keepHor=[PL(mN.clone().negate().toArray(),-mC)];
+  member('zanca',TB,[2.8,yMidH,z],[xT0,yMidH,z],[0,1,0],flip,keepHor); }
+  // U3 rodilla: cordón CJP en el contorno del inglete + atiesador PL 6x45 en la bisectriz
+  if(!flip){
+  const A=new THREE.Vector3(xa,yS,0), B=new THREE.Vector3(xa+(xb-xa)*0.8,yS-0.20,0);   // tubo de 200: 4/5 de la línea de inglete del C250
+  const zf = flip? z+0.0505 : z-0.0505, zo = flip? z+0.05 : z-0.05, zi = flip? z-0.0005 : z+0.0005;
+  weld([A.x,A.y,zi],[B.x,B.y,zi],0.005); weld([A.x,A.y,zo],[B.x,B.y,zo],0.005);
+  weld([A.x,A.y+0.002,zi],[A.x,A.y+0.002,zf],0.005); weld([B.x,B.y-0.002,zi],[B.x,B.y-0.002,zf],0.005);
+  }
+  // U11 pie: placa PL 250x200x12 + 4 anclajes M16 F1554 a los lados del tubo (±65 mm), a 170 mm a lo largo
+  const zc = flip? z+0.025 : z-0.025, zf2 = flip? z+0.05 : z-0.05, zi2 = flip? z-0.0005 : z+0.0005;
+  box('union',0.25,0.012,0.20,0.055,0.006,zc);
+  [-0.03,0.14].forEach(xx=>[-0.065,0.065].forEach(dz=>{ const z_=zc+dz;            // barra roscada M16 post-instalada con adhesivo, hef 150 (sin tuerca abajo)
+    cyl('perno',[xx,-0.15,z_],[xx,0.045,z_],0.008,null,10);
+    box('union',0.05,0.006,0.05,xx,0.015,z_);                                                  // golilla de placa PL 6 sobre el ovalado
+    cyl('perno',[xx,0.018,z_],[xx,0.032,z_],0.0136,null,6); cyl('perno',[xx,0.033,z_],[xx,0.043,z_],0.0136,null,6); }));   // tuerca + contratuerca
+  { const xe=(0.014-(R+0.02-0.20/Math.cos(th)))/S, yTopEnd=R+S*(-0.05)+0.02;          // huella del tubo sobre la placa: de x = -0,05 (corte vertical) a xe
+    weld([-0.05,0.014,zi2],[xe,0.014,zi2],0.004); weld([-0.05,0.014,zf2],[xe,0.014,zf2],0.004);
+    weld([-0.05,0.014,zi2],[-0.05,0.014,zf2],0.004); weld([xe,0.014,zi2],[xe,0.014,zf2],0.004);
+    box('union',0.006,yTopEnd-0.012,0.05,-0.053,(yTopEnd+0.012)/2,zc);                       // tapa PL 6 en el corte vertical del extremo
+    weldRect([-0.0555,(yTopEnd+0.012)/2,zc],null,[0,1,0],[0,0,1],yTopEnd-0.012,0.052,0.003); }
+  // U5: ángulo L100x100x8 (160 mm) al alma de VD-1 + 2 M12 al alma de la zanca
+  // U5 soldada: alma destajada (h0 190) soldada al alma de VD-1 por ambas caras
+  weldRect([xT0-0.002,yTc,z+(flip?0.025:-0.025)],null,[0,1,0],[0,0,1],0.204,0.054,0.004);   // U5: tubo a tope contra VD-1, filete 4 mm todo el contorno
+});
+
+// ===== Descanso: VD-1 (contra los P5), VD-3 (puntal entre rodillas), placa y atiesador =====
+// VD-1: tubo rectangular 200x100x4, cara posterior en xV, tope en yS
+(function(){ const z0=-0.13, z1=1.59, L=z1-z0, zc=(z0+z1)/2, t=0.004;
+  box('desc',0.10,t,L,xV-0.05,yS-t/2,zc); box('desc',0.10,t,L,xV-0.05,yS-0.20+t/2,zc);
+  box('desc',t,0.20-2*t,L,xV-t/2,yTc,zc); box('desc',t,0.20-2*t,L,xT0+t/2,yTc,zc);
+  [z0,z1].forEach(zz=>box('desc',0.10,0.20,0.006,xV-0.05,yTc,zz));   // tapas PL 6 en los extremos
+})();
+member('desc',TB,[2.925,yMidH,0.006],[2.925,yMidH,0.997],[0,1,0],false);   // VD-3: tubo 200x50x4
+box('desc',xV-0.005-xa,0.006,1.10,(xa+xV-0.005)/2,yL-0.003,0.5);           // placa diamantada 6 mm
+bar('desc',[2.975,yS-0.03,0.5],[xV-0.055,yS-0.03,0.5],0.06,0.06);           // atiesador L60x60x5 (simplificado)
+// U6 VD-3 a almas de las zancas: ángulos + pernos
+[0.004,0.996].forEach(z=>weldRect([2.95,yS-0.10,z],null,[1,0,0],[0,1,0],0.054,0.204,0.004));   // VD-3: filete 4 mm todo el contorno del tubo
+
+// ===== Horquillas U4/U7: 2 PL 10x200x230 soldadas a VD-1 que abrazan al P5 + 2 M16 A325 pasantes por el eje =====
+[zP5[0],zP5[1]].forEach(z=>{
+  const Lp=0.23, xm=xV+Lp/2;
+  [1,-1].forEach(s=>{ const zp=z+s*(rP5+0.0015+0.005);
+    box('union',Lp,0.20,0.010,xm,yTc,zp);
+    const zo=zp+s*0.006, zi=zp-s*0.006;
+    [zo,zi].forEach(zz=>weld([xV+0.003,yTc-0.10,zz],[xV+0.003,yTc+0.10,zz],0.005));          // filete 5 mm a la cara del tubo
+  });
+  [0.07,-0.07].forEach(dy=>bolt([cx,yTc+dy,z-(rP5+0.012)],[cx,yTc+dy,z+(rP5+0.012)],0.016));  // 2 M16 A325 pasantes a 140 mm
+});
+
+// ===== Zancas del tramo 2 (S2i x=3.05 alas -x, S2o x=4.05 alas +x) =====
+const zb=Z2+(yS+0.010-(yL+R+0.02-Hv))/S;   // donde el borde inferior cruza el asiento
+[[3.05,true],[4.05,false]].forEach(([x,flip])=>{
+  const keep=[PL([0,1,0],-(yS+0.010)), PL([0,0,1],-0.95), PL([0,0,-1],3.439), PL([0,-1,0],yTop)];
+  member('zanca',TB,[x,ymid2(0.5),0.5],[x,ymid2(3.7),3.7],[0,1,0],flip,keep);
+  const xc = flip? x-0.025 : x+0.025, xw = flip? x-0.0025 : x+0.0025;
+  // U6 asiento: PL 10 bajo el corte horizontal + 2 M12 verticales + cordones
+  if(flip) box('union',0.075,0.010,zb-0.95+0.04,3.0375,yS+0.005,(0.95+zb+0.04)/2); else box('union',0.10,0.010,zb-0.95+0.04,xc,yS+0.005,(0.95+zb+0.04)/2);
+  [x, flip? x-0.05 : x+0.05].forEach(xx=>weld([xx,yS+0.012,0.95],[xx,yS+0.012,zb],0.004));
+  { const yt0=yL+R+S*(0.95-Z2)+0.02; box('union',0.05,yt0-(yS+0.010),0.006,flip? x-0.025 : x+0.025,(yt0+yS+0.010)/2,0.947); }   // tapa PL 6 en el corte vertical
+  [xc-0.05,xc+0.05].forEach(xx=>weld([xx,yS+0.002,0.97],[xx,yS+0.002,1.07],0.005));     // asiento soldado al ala (obra)
+  // U8 anclaje al 2º piso: PL extrema 230x150x10, 4 M16, contraplaca PL 8 y atiesadores PL 6 en V-C1
+  const zp=3.449, yPc=3.47, xt=flip? x-0.025 : x+0.025;      // eje del tubo; placa de 3,355 a 3,585
+  box('union',0.15,0.23,0.010,xt,yPc,zp);
+  // U8 soldada en obra: placa extrema contra el alma de V-C1, 2 cordones verticales de 5 mm hasta el tope de V-C1 + cordón inferior
+  [xt-0.0755,xt+0.0755].forEach(xx=>weld([xx,3.355,3.4545],[xx,3.54,3.4545],0.005)); weld([xt-0.075,3.352,3.4545],[xt+0.075,3.352,3.4545],0.005);
+    const xf = flip? x-0.05 : x+0.05;
+  { const yb=yL+R+S*(3.439-Z2)+0.02-0.20/Math.cos(th), yt=yTop; weldRect([xt,(yb+yt)/2,3.442],null,[0,1,0],[1,0,0],yt-yb+0.004,0.054,0.005); }   // tubo-placa extrema, contorno real
+  [-0.085,0.085].forEach(dx=>box('union',0.006,0.19,0.07,x+dx,3.44,3.50));   // atiesadores PL 6
+});
+
+// ===== Peldaños: 2 C150x50x3 alma abajo, soldados por las alas centrales, rellenos (U1·U2) =====
+function tread(cxT,yT,czT,rotY){
+  const g=new THREE.Group(); g.position.set(cxT,yT,czT); g.rotation.y=rotY||0; scene.add(g);
+  const P=(k,w,h,d,x,y,z,m)=>{ const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||M(k)); o.position.set(x,y,z); o.castShadow=true; o.receiveShadow=true; g.add(o); matsTag(o,k); return o; };
+  const t=0.004, H=0.05, span=0.996;
+  [-0.075,0.075].forEach(xc=>{ P('peld',0.15,t,span,xc,-H+t/2,0); P('peld',t,H,span,xc-0.075+t/2,-H/2,0); P('peld',t,H,span,xc+0.075-t/2,-H/2,0);
+    P('peld',0.15-2*t,H-t-0.002,span-0.004,xc,-(H-t)/2-0.001,0,hormMat); });
+  P('sold',0.006,0.005,span,0,0.001,0);                                              // U2 cordón continuo
+  // U1: cada canal se suelda DIRECTO a la cara interior del tubo de la zanca, filete 3 mm por todo su contorno (alma + 2 alas), sin ángulo
+  [-0.5,0.5].forEach(zE=>{ const s=Math.sign(zE), zw=zE-s*0.003;
+    [-0.075,0.075].forEach(xc=>{ P('sold',0.15,0.003,0.003,xc,-H-0.0015,zw);
+      [xc-0.075,xc+0.075].forEach(xf=>P('sold',0.003,H,0.003,xf+(xf<xc?-0.0015:0.0015),-H/2,zw)); });
+  });
+  return g;
+}
+const tagged=[]; function matsTag(o,k){ o.userData.k=k; tagged.push(o); }
+for(let i=1;i<=10;i++) tread((i-0.5)*G,i*R,0.5,0);
+for(let j=1;j<=8;j++) tread(3.55,yL+j*R,Z2+(j-0.5)*G,Math.PI/2);
+
+// ===== Plataforma de llegada (+3,74) =====
+const xCB=4.435, yVt=3.54, yVm=yVt-0.10;  // viga existente del corredor (cara posterior) / tope de vigas
+member('cuadro',C200,[2.93,yVm,3.455],[xCB-0.006,yVm,3.455],[0,1,0],true);         // V-C1 alas +z
+member('cuadro',[0.20,0.05,0.004,'T'],[2.93,yVm-0.025,3.54],[2.93,yVm-0.025,4.706],[0,1,0],false);   // V-C2 tubo 200x50x4 (tope a yVt)
+[3.855,4.255].forEach(z=>member('cuadro',C100,[2.982,yVt-0.05,z],[xCB-0.006,yVt-0.05,z],[0,1,0],false));
+box('cuadro',xCB-2.93,0.04,4.715-3.455,(2.93+xCB)/2,yVt+0.02,(3.455+4.715)/2,woodMat);  // terciado 18 + piso
+// P3 + placa de cabeza + placa base (U10)
+const p3=[2.97,3.52];
+box('p3',0.1,3.33-0.21,0.1,p3[0],(0.21+3.33)/2,p3[1]);
+box('union',0.2,0.01,0.2,p3[0],3.335,p3[1]); box('union',0.22,0.01,0.22,p3[0],0.205,p3[1]);
+weldRect([p3[0],3.328,p3[1]],null,[1,0,0],[0,0,1],0.105,0.105,0.005); weldRect([p3[0],0.213,p3[1]],null,[1,0,0],[0,0,1],0.105,0.105,0.005);
+[[0.08,0.08],[0.08,-0.08],[-0.08,0.08],[-0.08,-0.08]].forEach(([dx,dz])=>bolt([p3[0]+dx,-0.05,p3[1]+dz],[p3[0]+dx,0.23,p3[1]+dz],0.016));   // hef 250
+[3.455,3.53].forEach(zz=>weld([2.93,3.343,zz],[3.07,3.343,zz],0.004));                 // U10: ala inferior de V-C1 soldada a la placa de cabeza
+[2.928,2.982].forEach(xx=>weld([xx,3.343,3.54],[xx,3.343,3.62],0.004)); weld([2.93,3.343,3.538],[2.98,3.343,3.538],0.004);     // V-C2 (tubo) a placa de cabeza
+// U9: ángulos L75x75x6 soldados a vigas existentes + 2 M12
+box('union',0.075,0.15,0.006,xCB-0.04,yVm,3.452); box('union',0.006,0.15,0.075,xCB-0.003,yVm,3.415);
+[xCB-0.077,xCB-0.003].forEach(xx=>weld([xx,yVm-0.075,3.4485],[xx,yVm+0.075,3.4485],0.004));
+[3.38,3.452].forEach(z=>weld([xCB-0.0005,yVm-0.075,z],[xCB-0.0005,yVm+0.075,z],0.004));
+// V-C2 (tubo): placa extrema PL 150x150x8 soldada al tubo y soldada en obra al alma de la viga existente del eje 5.1
+box('union',0.15,0.15,0.008,2.955,yVm,4.71);
+weldRect([2.955,yVm,4.705],null,[1,0,0],[0,1,0],0.054,0.204,0.004);
+weldRect([2.955,yVm,4.7145],null,[1,0,0],[0,1,0],0.152,0.152,0.004);   // placa extrema soldada en obra al alma existente (4 lados)
+// U1-U10 costaneras: ángulos L50x50x5 de apoyo
+[3.855,4.255].forEach(z=>{ weld([2.982,yVt-0.095,z+0.002],[2.982,yVt-0.005,z+0.002],0.004); weld([xCB-0.007,yVt-0.095,z+0.002],[xCB-0.007,yVt-0.005,z+0.002],0.004); });
+
+// ===== Existente: P5, vigas del corredor y eje 5.1, consolas del proyecto, losas =====
+zP5.forEach((z,i)=>{ const top = i===4 ? 3.34 : 7.32; cyl('exist',[cx,yPin,z],[cx,top,z],rP5,null,20);
+  // rótula de base (gusset semicircular) esquemática
+  const gus=new THREE.Mesh(new THREE.CylinderGeometry(0.15,0.15,0.01,20,1,false,0,Math.PI),M('exist')); gus.rotation.z=Math.PI/2; gus.rotation.y=Math.PI/2; gus.position.set(cx,yPin,z); add('exist',gus);
+  box('exist',0.3,0.01,0.3,cx,yPin-0.005,z); });
+member('exist',C200,[xCB,yVm,-1.0],[xCB,yVm,4.715],[0,1,0],false);                   // viga borde corredor (existente)
+member('exist',C200,[1.4,yVm,4.72],[xCB+0.2,yVm,4.72],[0,1,0],true);                 // viga eje 5.1 (existente)
+zP5.forEach(z=>box('exist',0.01,0.2,0.2,xCB-0.005,yVm,z));                          // consolas CS-2 del proyecto (esquemáticas)
+// U12 amarres laterales de la zanca exterior del tramo 2 a P5 5.3 y 5.2: mini horquilla 2 PL 8x80 + 1 M12 (ovalado vertical)
+[zP5[2],zP5[3]].forEach(z=>{ const yy=ymid2(z)+0.025, x0=4.101, Lp=cx+0.05-x0;   // pletinas soldadas a la cara exterior del tubo (x = 4,10), al eje del tubo 200
+  [1,-1].forEach(s=>{ const zp=z+s*(rP5+0.0015+0.004); box('union',Lp,0.08,0.008,x0+Lp/2,yy,zp);
+    [zp+s*0.005,zp-s*0.005].forEach(zz=>weld([x0+0.002,yy-0.04,zz],[x0+0.002,yy+0.04,zz],0.004)); });
+  bolt([cx,yy,z-(rP5+0.01)],[cx,yy,z+(rP5+0.01)],0.012); });
+// losas existentes (corredor y edificio eje 5.1)
+const slab=(x0,x1,z0,z1)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,0.3,z1-z0),slabMat); m.position.set((x0+x1)/2,yTop-0.15,(z0+z1)/2); m.receiveShadow=true; ctx.add(m); };
+slab(xCB+0.08,5.9,-1.0,4.715); slab(0.8,5.9,4.80,5.9);
+const wall=new THREE.Mesh(new THREE.BoxGeometry(0.2,7.4,6.9),brickMat); wall.position.set(6.1,3.6,2.45); wall.receiveShadow=true; ctx.add(wall);
+
+// ===== Pilar P1 (tubo 100x100x3) en la esquina interior: rotulado abajo, sobresale 0,90 m sobre el descanso =====
+const p1=[2.95,1.05];
+box('p3',0.1,yL+0.90-0.21,0.1,p1[0],(0.21+yL+0.90)/2,p1[1]);
+box('p3',0.104,0.006,0.104,p1[0],yL+0.903,p1[1]);                               // tapa superior PL 6
+box('union',0.22,0.01,0.22,p1[0],0.205,p1[1]); weldRect([p1[0],0.213,p1[1]],null,[1,0,0],[0,0,1],0.105,0.105,0.005);
+[[0.08,0.08],[0.08,-0.08],[-0.08,0.08],[-0.08,-0.08]].forEach(([dx,dz])=>bolt([p1[0]+dx,-0.05,p1[1]+dz],[p1[0]+dx,0.23,p1[1]+dz],0.016));   // hef 250
+box('union',0.10,0.010,0.05,3.05,yS-0.005,1.075); box('union',0.08,0.08,0.008,3.04,yS-0.05,1.075);   // ménsula para la zanca interior del tramo 2
+weld([3.001,yS-0.09,1.075],[3.001,yS-0.01,1.075],0.004); weld([3.001,yS-0.008,1.05],[3.001,yS-0.008,1.10],0.004);
+box('fund',0.70,0.3,0.70,p1[0],-0.65,p1[1]); box('fund',0.30,0.7,0.30,p1[0],-0.15,p1[1]); box('fund',0.70,0.05,0.70,p1[0],-0.825,p1[1]);   // F-P1 + emplantillado
+
+// ===== Barandas: pie TUB 50x50x3 soldado encima de la zanca de tubo 200x50x4, cortado a la pendiente; sin atiesadores.
+
+// rail(axis, lat, H, B, P): baranda a lo largo de 'x' o 'z' en la coordenada lateral 'lat'.
+//  H = polilínea del eje del pasamanos [[u,y],...]; B = polilínea de la base (tope de zanca o piso) [[u,y],...];
+//  P = grupos de pies [{at:[u..], top:(u)=>y, s:pendiente, lat:±}]
+const interp=(Pl,u)=>{ if(u<=Pl[0][0]) return Pl[0][1]; for(let i=1;i<Pl.length;i++){ const [u0,y0]=Pl[i-1],[u1,y1]=Pl[i]; if(u<=u1) return y0+(y1-y0)*(u-u0)/(u1-u0); } return Pl[Pl.length-1][1]; };
+function rail(axis,lat,Hp,Bp,P){ const X=axis==='x', pt=(u,y)=>X?[u,y,lat]:[lat,y,u];
+  for(let i=1;i<Hp.length;i++) bar('bar',pt(...Hp[i-1]),pt(...Hp[i]),0.045,0.045);                       // pasamanos 45x45
+  for(let i=1;i<Bp.length;i++) bar('bar',pt(Bp[i-1][0],Bp[i-1][1]+0.12),pt(Bp[i][0],Bp[i][1]+0.12),0.03,0.012);  // pletina inferior
+  const u0=Math.max(Hp[0][0],Bp[0][0]), u1=Math.min(Hp[Hp.length-1][0],Bp[Bp.length-1][0]);
+  const n=Math.max(1,Math.round((u1-u0)/0.11)); for(let i=1;i<n;i++){ const u=u0+(u1-u0)*i/n, yb=interp(Bp,u)+0.12, yh=interp(Hp,u)-0.0225;
+    if(yh-yb>0.02){ const p=pt(u,(yb+yh)/2); box('bar',0.012,yh-yb,0.012,p[0],p[1],p[2]); } }               // barrotes
+  (P||[]).forEach(G=>G.at.forEach(u=>postAt(X,u,lat,G.top(u),interp(Hp,u),G))); }
+
+// pie TUB 50x50x3 del ancho de la zanca, cortado a la pendiente y soldado encima (bisel abocinado a lo largo, filete transversal)
+function postAt(X,u,lat,y0,yRail,G){ const x=X?u:lat, z=X?lat:u;
+  const d3=(X?V([1,G.s,0]):V([0,G.s,1])).normalize(), up=V([0,1,0]);
+  const nrm=up.clone().sub(d3.clone().multiplyScalar(up.dot(d3))).normalize(), L=X?V([0,0,1]):V([1,0,0]);
+  const foot=V([x,y0,z]), clip=PL(nrm.toArray(), -nrm.dot(foot)), hp=yRail-y0+0.04;
+  box('bar',0.05,hp,0.05,x,y0-0.04+hp/2,z,M('bar',[clip]));
+  const hl=0.025/Math.sqrt(1-d3.y*d3.y), C=(i,j)=>foot.clone().addScaledVector(d3,i*(hl+0.003)).addScaledVector(L,j*0.0255).addScaledVector(nrm,0.002);
+  weld(C(-1,-1),C(1,-1),0.005); weld(C(-1,1),C(1,1),0.005); weld(C(-1,-1),C(-1,1),0.005); weld(C(1,-1),C(1,1),0.005); }
+
+const yp1=(x)=>R+S*x+0.02, yp2=(z)=>yL+R+S*(z-Z2)+0.02;          // tope de zancas
+const nos1=(x)=>R+S*x, nos2=(z)=>yL+R+S*(z-Z2);                   // línea de narices
+const yN=yL+0.90;                                                 // tope del pilar P1
+const xk1=(yL-R-0.02)/S, zk2=Z2-(R+0.02)/S;                       // donde la baranda inclinada encuentra la del descanso
+const zT=Z2+(yTop-yL-R-0.02)/S, zE=3.455, hT=nos2(zE)+0.95;       // llegada arriba: tope de zanca = piso, eje de V-C1
+const T1=(lat,at)=>({at,top:yp1,s:S,lat}), T2=(lat,at)=>({at,top:yp2,s:S,lat});
+// exterior, tramo 1 + descanso (h 1,10): quiebre continuo en la rodilla
+rail('x',-0.025,[[0.05,yp1(0.05)+1.10],[xk1,yL+1.10],[4.075,yL+1.10]],[[0.05,yp1(0.05)],[xk1,yL],[4.075,yL]],
+     [T1(-0.017,[0.15,1.05,1.95,2.94]),{at:[3.94],top:()=>yS,s:0,lat:-0.017}]);
+// exterior, descanso sobre VD-1 + tramo 2 (h 1,10): esquina común con la anterior y quiebre continuo al empezar el tramo
+rail('z',4.075,[[-0.025,yL+1.10],[zk2,yL+1.10],[3.42,yp2(3.42)+1.10]],[[-0.025,yL],[zk2,yL],[3.42,yp2(3.42)]],
+     [T2(0.017,[1.50,2.40,3.30])]);
+// interior, tramo 1 (h 0,95 sobre la nariz): remata contra la cara oeste de P1, bajo su tapa
+rail('x',1.025,[[0.05,nos1(0.05)+0.95],[2.90,yN-0.03]],[[0.05,yp1(0.05)],[2.90,yp1(2.90)]],[T1(0.017,[0.15,1.05,1.95])]);
+// interior, tramo 2: nace en la cara este de P1 (soldado a su costado), sube a 0,95 sobre la nariz y llega a la plataforma
+rail('z',3.025,[[1.05,yN-0.03],[1.65,nos2(1.65)+0.95],[zE,hT]],[[1.10,yp2(1.10)],[zT,yTop],[zE,yTop]],[T2(-0.017,[1.50,2.40,3.30])]);
+// esquina de llegada: une el pasamanos del tramo 2 con el de la plataforma a la misma altura
+rail('x',zE,[[2.955,hT],[3.025,hT]],[[2.955,yTop],[3.025,yTop]],null);
+// plataforma sobre V-C2 (h 0,95, misma altura que llega del tramo 2)
+rail('z',2.955,[[zE,hT],[4.68,hT]],[[zE,yTop],[4.68,yTop]],[{at:[3.60,4.255,4.62],top:()=>yVt,s:0,lat:0.017}]);
+
+// ===== Fundaciones nuevas y existentes =====
+const ground=new THREE.Mesh(new THREE.BoxGeometry(10,0.16,9),new THREE.MeshStandardMaterial({color:new THREE.Color('#8f908c').convertSRGBToLinear(),roughness:0.85,transparent:true,opacity:1}));
+ground.position.set(2.2,-0.08,2.2); ground.receiveShadow=true; scene.add(ground);
+box('fund',0.80,0.30,1.4,0.06,-0.40,0.5); box('fund',0.4,0.25,1.4,0.06,-0.125,0.5); box('fund',0.80,0.05,1.4,0.06,-0.575,0.5);   // FB + dado + emplantillado
+box('fund',0.70,0.3,0.70,p3[0],-0.65,p3[1]); box('fund',0.30,0.7,0.30,p3[0],-0.15,p3[1]); box('fund',0.70,0.05,0.70,p3[0],-0.825,p3[1]);   // F-P3 + emplantillado
+// ===== Enfierradura (diámetros reales, A630-420H). Tipología de los planos del proyecto: parrilla doble malla con patas, pedestal con ganchos sobre la malla
+// ===================== ENFIERRADURA tipo Revit: marcas, ganchos normales, separación real, planilla =====================
+const REB=[]; const KG={8:0.395,10:0.617,12:0.888,16:1.578};
+const MK={};                                                      // marca -> material de color
+const PAL={M1:'#7c3a20',M2:'#c46d2b',M3:'#8e4322',M4:'#a8532a',M5:'#d07a32',M6:'#e0954a',M7:'#4f7a62',M8:'#5d6b7a',M9:'#8a9aa8',M10:'#6b5a7a',M11:'#9a86ad',M12:'#3f6d8a'};
+function matOf(mk){ if(!MK[mk]){ const m=M('arm'); m.color=new THREE.Color(PAL[mk]||'#8a3d22').convertSRGBToLinear(); m.roughness=0.55; m.metalness=0.35; MK[mk]=m; } return MK[mk]; }
+// barra doblada con dobleces de radio real (diámetro interior 6 db) — devuelve el largo desarrollado en el eje
+function fierro(pts,d,mat){
+  const P=pts.map(V), path=new THREE.CurvePath(); let cur=P[0].clone(), L=0; const rB=3.5*d;
+  for(let i=1;i<P.length;i++){ const a=P[i-1], b=P[i];
+    if(i<P.length-1){ const c=P[i+1], u=b.clone().sub(a), w=c.clone().sub(b), r=Math.min(rB,u.length()/2.2,w.length()/2.2);
+      const p1=b.clone().addScaledVector(u.clone().normalize(),-r), p2=b.clone().addScaledVector(w.clone().normalize(),r);
+      path.add(new THREE.LineCurve3(cur.clone(),p1)); path.add(new THREE.QuadraticBezierCurve3(p1,b.clone(),p2));
+      const ang=Math.acos(Math.max(-1,Math.min(1,u.clone().normalize().dot(w.clone().normalize()))));
+      L+=cur.distanceTo(p1)+r*ang; cur=p2; }
+    else { path.add(new THREE.LineCurve3(cur.clone(),b.clone())); L+=cur.distanceTo(b); } }
+  add('arm',new THREE.Mesh(new THREE.TubeGeometry(path,Math.max(10,Math.ceil(L/0.006)),d/2,12,false),mat)); return L;
+}
+function setReb(mk,el,d,ubic,forma,list){ let L=0; list.forEach(pts=>{ L=fierro(pts,d,matOf(mk)); });
+  REB.push({mk,el,d,ubic,forma,n:list.length,L}); }
+const nBars=(len,s)=>Math.ceil(len/s-1e-6)+1;                       // n° de barras para no superar la separación s
+const span=(a,b,n)=>[...Array(n)].map((_,i)=>a+(b-a)*i/(n-1));
+// ---- parrilla doble malla con ganchos normales de 90° (12·db): inferior hacia arriba, superior hacia abajo y 1 db más adentro
+function zapata(tag,cxF,czF,Bx,Bz,yB,H,d,s,c,cnt,marks){
+  const h=12*d, x0=cxF-Bx/2+c+d/2, x1=cxF+Bx/2-c-d/2, z0=czF-Bz/2+c+d/2, z1=czF+Bz/2-c-d/2;
+  const y1=yB+c+d/2, y2=y1+d, y4=yB+H-c-d/2, y3=y4-d, xi0=x0+d, xi1=x1-d, zi0=z0+d, zi1=z1-d;
+  const zs=span(z0,z1,nBars(z1-z0,s)), xs=span(x0,x1,nBars(x1-x0,s)), zsT=span(zi0,zi1,nBars(zi1-zi0,s)), xsT=span(xi0,xi1,nBars(xi1-xi0,s));
+  for(let k=0;k<cnt.length;k++){ const [ox,oz]=cnt[k];
+    const sq=marks[0]===marks[1];
+    setReb(marks[0],tag,d,sq?'inferior, ambos sentidos':'inferior, sentido x','gancho 90° ambos extremos',zs.map(z=>[[x0+ox,y1+h,z+oz],[x0+ox,y1,z+oz],[x1+ox,y1,z+oz],[x1+ox,y1+h,z+oz]]));
+    setReb(marks[1],tag,d,'inferior, sentido z','gancho 90° ambos extremos',xs.map(x=>[[x+ox,y2+h,z0+oz],[x+ox,y2,z0+oz],[x+ox,y2,z1+oz],[x+ox,y2+h,z1+oz]]));
+    setReb(marks[2],tag,d,sq?'superior, ambos sentidos':'superior, sentido x','gancho 90° ambos extremos',zsT.map(z=>[[xi0+ox,y4-h,z+oz],[xi0+ox,y4,z+oz],[xi1+ox,y4,z+oz],[xi1+ox,y4-h,z+oz]]));
+    setReb(marks[3],tag,d,'superior, sentido z','gancho 90° ambos extremos',xsT.map(x=>[[x+ox,y3-h,zi0+oz],[x+ox,y3,zi0+oz],[x+ox,y3,zi1+oz],[x+ox,y3-h,zi1+oz]]));
+    // caballetes φ10 que sostienen la malla superior (2 por zapata)
+    const yb=y2+d/2+d/2, yt=y3-d/2-d/2;
+    setReb(marks[4],tag,d,'caballete de apoyo malla superior','forma de silla',[-1,1].map(sg=>{ const zc=czF+oz+sg*(Bz/4), xa=cxF+ox-0.10, xb=cxF+ox+0.10;
+      return [[xa-0.06,yb,zc],[xa,yb,zc],[xa,yt,zc],[xb,yt,zc],[xb,yb,zc],[xb+0.06,yb,zc]]; }));
+  }
+}
+// ---- pedestal: barras verticales con gancho normal 90° (12·db) sobre la malla inferior + estribos con ganchos de 135°
+function pedestal(tag,cxP,czP,b,yB,yT,yMesh,nPer,d,ds,s,c,marks){
+  const e=b/2-c-ds-d/2, pts=[];
+  for(let i=0;i<nPer;i++){ const t=-e+2*e*i/(nPer-1); pts.push([t,-e],[t,e]); if(i>0&&i<nPer-1) pts.push([-e,t],[e,t]); }
+  setReb(marks[0],tag,d,'vertical pedestal','L con gancho 90° abajo',pts.map(([dx,dz])=>{ const x=cxP+dx, z=czP+dz, L=V([dx,0,dz]).normalize().multiplyScalar(12*d);
+    return [[x+L.x,yMesh,z+L.z],[x,yMesh,z],[x,yT-c-ds,z]]; }));
+  const ys=[]; for(let y=yB+0.05; y<yT-c-0.12; y+=s) ys.push(y); ys.push(yT-c-0.10, yT-c-0.05);
+  const g=b/2-c-ds/2, ext=Math.max(6*ds,0.075)/Math.SQRT2;
+  setReb(marks[1],tag,ds,'estribo cerrado','gancho 135° (6·db ≥ 75)',ys.map(y=>{ const P=(u,v)=>[cxP+u,y,czP+v];
+    return [P(-g+ext,-g+ext),P(-g,-g),P(g,-g),P(g,g),P(-g,g),P(-g,-g+ds*1.3),P(-g+ext,-g+ds*1.3+ext)]; }));
+}
+// F-P1 y F-P3 (2 unidades iguales): zapata 0,70x0,70x0,30 fondo -0,80; pedestal 0,30x0,30 de -0,50 a +0,20
+zapata('F-P1 / F-P3',p1[0],p1[1],0.70,0.70,-0.80,0.30,0.010,0.14,0.05,[[0,0],[p3[0]-p1[0],p3[1]-p1[1]]],['M1','M1','M2','M2','M7']);
+[[p1[0],p1[1]],[p3[0],p3[1]]].forEach(([x,z])=>pedestal('F-P1 / F-P3',x,z,0.30,-0.50,0.20,-0.80+0.05+0.015,3,0.012,0.008,0.15,0.03,['M8','M9']));
+// FB: zapata 0,80x1,40x0,30 fondo -0,55; dado 0,40x1,40x0,25 de -0,25 a 0,00
+zapata('FB',0.06,0.5,0.80,1.40,-0.55,0.30,0.010,0.14,0.05,[[0,0]],['M3','M4','M5','M6','M7']);
+(function(){ const c=0.03, ds=0.008, d=0.012, bx=0.40, cxD=0.06, yb=-0.25+c+ds+d/2, yt=0-c-ds-d/2, z0=-0.2+c+ds+d/2, z1=1.2-c-ds-d/2, h=12*d;
+  const xs=[cxD-bx/2+c+ds+d/2, cxD, cxD+bx/2-c-ds-d/2];
+  setReb('M10','FB (dado)',d,'longitudinal inf. + sup.','gancho 90° ambos extremos',[...xs.map(x=>[[x,yb+h,z0],[x,yb,z0],[x,yb,z1],[x,yb+h,z1]]),...xs.map(x=>[[x,yt-h,z0],[x,yt,z0],[x,yt,z1],[x,yt-h,z1]])]);
+  const gx=bx/2-c-ds/2, gy=(0.25-2*c-ds)/2, yc=-0.125, ext=0.075/Math.SQRT2, zz=[]; for(let z=-0.2+0.05; z<1.2-0.04; z+=0.15) zz.push(z);
+  setReb('M11','FB (dado)',ds,'estribo cerrado','gancho 135° (6·db ≥ 75)',zz.map(z=>{ const P=(u,v)=>[cxD+u,yc+v,z];
+    return [P(-gx+ext,gy-ext),P(-gx,gy),P(-gx,-gy),P(gx,-gy),P(gx,gy),P(-gx+ds*1.3,gy),P(-gx+ds*1.3+ext,gy-ext)]; }));
+  const ym=-0.55+0.05+0.015;
+  setReb('M12','FB (dado)',d,'horquilla de amarre dado-zapata','L con gancho 90° abajo',[0.10,0.50,0.90].flatMap(z=>[xs[0],xs[2]].map(x=>[[x+(x<cxD?-h:h),ym,z],[x,ym,z],[x,yt,z]])));
+})();
+// ---- planilla de armaduras (se arma con las mismas barras dibujadas)
+(function(){ const T=document.getElementById('sched'); if(!T) return; const rows={};
+  REB.forEach(r=>{ const k=r.mk+'|'+r.el; if(!rows[k]) rows[k]={...r,n:0}; rows[k].n+=r.n; });
+  let html='<thead><tr><th>Marca</th><th>φ</th><th class="r">N°</th><th class="r">L (m)</th><th>Forma</th><th class="r">kg</th></tr></thead><tbody>', tot=0, el='';
+  Object.values(rows).sort((a,b)=>a.el.localeCompare(b.el)||(+a.mk.slice(1))-(+b.mk.slice(1))).forEach(r=>{
+    if(r.el!==el){ el=r.el; html+=`<tr class="el"><td colspan="6">${el}${el.startsWith('F-P1')?' · 2 unidades':''}</td></tr>`; }
+    const kg=r.n*r.L*KG[Math.round(r.d*1000)]; tot+=kg;
+    html+=`<tr><td><span class="mk" style="background:${PAL[r.mk]}">${r.mk}</span></td><td>${Math.round(r.d*1000)}</td><td class="r">${r.n}</td><td class="r">${r.L.toFixed(2).replace('.',',')}</td><td>${r.ubic}<br><span style="color:var(--muted)">${r.forma}</span></td><td class="r">${kg.toFixed(1).replace('.',',')}</td></tr>`; });
+  html+=`</tbody><tfoot><tr><td colspan="5">Total fundaciones nuevas</td><td class="r">${tot.toFixed(1).replace('.',',')}</td></tr></tfoot>`; T.innerHTML=html; })();
+const exF=(x,z,w,d)=>{ box('exist',w,0.3,d,x,-0.86,z,M('fund')); };
+exF(cx,zP5[0],0.7,1.0); exF(cx,(zP5[1]+zP5[3])/2,0.65,1.9); exF(cx,zP5[4],0.7,1.0);
+zP5.forEach(z=>box('fund',0.35,0.7,0.35,cx,-0.14,z,M('exist')));
+
+// ---------- etiquetas
+const LBL=[
+  {t:'U8 anclaje 2º piso',p:[4.05,3.66,3.45],k:'union'},{t:'U9',p:[xCB,3.66,3.42],k:'union'},{t:'U10 P3',p:[2.97,3.2,3.52],k:'p3'},
+  {t:'U3 rodilla ZQ-1',p:[3.0,2.05,-0.06],k:'sold'},{t:'U4·U7 horquilla a P5',p:[4.25,2.05,-0.03],k:'perno'},{t:'U12',p:[4.2,ymid2(2.245)+0.1,2.245],k:'perno'},{t:'P1 nudo (+0,90 sobre descanso)',p:[2.95,yL+0.98,1.05],k:'p3'},
+  {t:'U11 pie',p:[0.06,0.12,-0.05],k:'union'},{t:'U1 peldaño soldado a la zanca',p:[1.35,0.6,-0.02],k:'peld'},
+  {t:'P5 6.0',p:[cx,4.4,zP5[0]],k:'exist'},{t:'P5 5.4',p:[cx,4.6,zP5[1]],k:'exist'},{t:'P5 5.1',p:[cx,3.5,zP5[4]],k:'exist'},
+  {t:'FB',p:[0.06,-0.3,0.5],k:'fund',under:true},{t:'M3·M4 inf. φ10@140',p:[-0.36,-0.50,0.10],k:'arm',under:true},{t:'M5·M6 sup. φ10@140',p:[0.48,-0.30,1.10],k:'arm',under:true},{t:'M10 3+3 φ12 · M11 E φ8@150',p:[0.30,-0.08,0.0],k:'arm',under:true},{t:'M8 8φ12 · M9 E φ8@150',p:[p1[0]+0.2,-0.15,p1[1]],k:'arm',under:true},{t:'M1 inf. · M2 sup. φ10@140',p:[p1[0]-0.36,-0.72,p1[1]],k:'arm',under:true},{t:'F-P1',p:[2.95,-0.5,1.05],k:'fund',under:true},{t:'F-P3',p:[p3[0],-0.5,p3[1]],k:'fund',under:true},
+];
+const lblWrap=document.getElementById('labels');
+LBL.forEach(l=>{ l.el=document.createElement('div'); l.el.className='lbl'; l.el.textContent=l.t; lblWrap.appendChild(l.el); });
+
+// ---------- estado, capas
+let showFund=false, showLbl=false;
+groups.fund.visible=false; groups.arm.visible=false;
+function setFund(v){ showFund=v; groups.fund.visible=v; groups.arm.visible=v; ground.material.opacity=v?0.22:1; ground.material.depthWrite=!v; document.getElementById('t-fund').setAttribute('aria-pressed',v); }
+document.getElementById('t-fund').onclick=()=>setFund(!showFund);
+document.getElementById('t-losa').onclick=(e)=>{ const v=!groups.exist.visible; groups.exist.visible=v; ctx.visible=v; e.currentTarget.setAttribute('aria-pressed',v); };
+document.getElementById('t-bar').onclick=(e)=>{ const v=!groups.bar.visible; groups.bar.visible=v; e.currentTarget.setAttribute('aria-pressed',v); };
+document.getElementById('t-lbl').onclick=(e)=>{ showLbl=!showLbl; e.currentTarget.setAttribute('aria-pressed',showLbl); };
+
+// vistas
+const target=new THREE.Vector3(2.3,1.8,1.8);
+const VIEWS={persp:[[-4.2,4.6,-3.8],target], planta:[[2.3,12.5,1.81],target], elev:[[2.3,1.9,-7.6],target],
+  u8:[[3.35,3.05,2.75],[3.75,3.43,3.45]], u9:[[3.9,3.0,2.8],[4.35,3.42,3.42]], u10:[[2.35,2.85,2.95],[2.97,3.3,3.52]],
+  u3:[[2.55,2.25,-0.85],[3.0,1.85,-0.03]], u5:[[3.55,2.4,-0.75],[4.2,1.84,0.3]], u12:[[3.6,3.0,1.7],[4.2,ymid2(2.245),2.245]], ubar:[[1.35,1.55,-0.55],[1.05,yp1(1.05)-0.05,0.0]], u6:[[2.15,2.55,2.15],[2.95,1.9,1.05]],
+  u1:[[0.9,1.35,0.15],[1.35,0.75,0.5]], u11:[[-0.75,0.65,-0.75],[0.05,0.08,0.1]], arm:[[-1.1,0.55,-0.9],[0.3,-0.35,0.5]], armp:[[2.2,0.3,0.3],[2.95,-0.35,1.05]]};
+let anim=null;
+function go(v){ const [pos,tg]=VIEWS[v]; const from=camera.position.clone(), to=V(pos), tf=controls.target.clone(), tt=V(tg), t0=performance.now();
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ camera.position.copy(to); controls.target.copy(tt); return; }
+  anim=(now)=>{ const t=Math.min(1,(now-t0)/750), e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2; camera.position.lerpVectors(from,to,e); controls.target.lerpVectors(tf,tt,e); if(t>=1) anim=null; }; }
+['persp','planta','elev'].forEach(v=>document.getElementById('v-'+v).onclick=()=>{ ['persp','planta','elev'].forEach(o=>document.getElementById('v-'+o).setAttribute('aria-pressed',o===v)); document.getElementById('closeup').value=''; go(v); });
+document.getElementById('closeup').onchange=(e)=>{ const v=e.target.value; if(!v) return; ['persp','planta','elev'].forEach(o=>document.getElementById('v-'+o).setAttribute('aria-pressed',false));
+  if(['u11','arm','armp'].includes(v)) setFund(true); go(v); };
+camera.position.copy(V(VIEWS.persp[0])); controls.target.copy(target);
+
+// resaltado
+let hot=null;
+function setHot(k){ hot=k; const acc=new THREE.Color(cssVar('--accent')||'#c4561f');
+  Object.entries(matsOf).forEach(([kk,arr])=>arr.forEach(m=>{ m.emissive=kk===k?acc:new THREE.Color(0); m.emissiveIntensity=kk===k?0.55:0; }));
+  document.querySelectorAll('.parts li').forEach(li=>li.classList.toggle('hot',li.dataset.k===k)); LBL.forEach(l=>l.el.classList.toggle('hot',l.k===k)); }
+document.querySelectorAll('.parts li').forEach(li=>{ li.addEventListener('mouseenter',()=>setHot(li.dataset.k)); li.addEventListener('mouseleave',()=>setHot(null));
+  li.addEventListener('click',()=>setHot(hot===li.dataset.k?null:li.dataset.k)); });
+
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function applyTheme(){ const c=new THREE.Color(cssVar('--scene')||'#e3e6e3'); scene.background=c; scene.fog=new THREE.Fog(c,20,45); if(hot) setHot(hot); }
+applyTheme(); try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme); }catch(e){}
+new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function resize(){ const r=canvas.parentElement.getBoundingClientRect(); renderer.setSize(r.width,r.height,false); camera.aspect=r.width/Math.max(1,r.height); camera.updateProjectionMatrix(); }
+window.addEventListener('resize',resize); resize();
+const v3=new THREE.Vector3();
+function loop(now){ requestAnimationFrame(loop); if(anim) anim(now); controls.update(); renderer.render(scene,camera);
+  const r=canvas.getBoundingClientRect(); const far=camera.position.distanceTo(controls.target)>2.5;
+  LBL.forEach(l=>{ const vis=showLbl && far && (!l.under||showFund) && groups[l.k].visible; if(!vis){ l.el.style.display='none'; return; }
+    v3.set(...l.p).project(camera); if(v3.z>1){ l.el.style.display='none'; return; }
+    l.el.style.display='block'; l.el.style.left=((v3.x+1)/2*r.width)+'px'; l.el.style.top=((1-v3.y)/2*r.height-10)+'px'; }); }
+requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

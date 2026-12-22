@@ -274,5 +274,3 @@ sección "Reglas que importan" es la que evita los errores caros.
 - **Dirección para compartir.** `www.mgingenieria.cl` funciona y redirige sola, pero la que
   conviene poner en tarjetas, firmas y redes sociales es `https://mgingenieria.cl`,
   **sin `www`**.
-- **Ampliaciones sobre 99 m².** El cotizador muestra "A convenir" porque la tabla llega hasta
-  ahí. Falta definir si deberían calcularse con la tabla habitacional.
