@@ -560,3 +560,12 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
   .about-card{max-width:380px;margin-inline:auto;width:100%}
 }
 @media (max-width:600px){.about-points{grid-template-columns:1fr}}
+
+/* ───────── Servicios: cierre (habitacional y proyecto distinto) ───────── */
+.serv-extra{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:1.6rem}
+.serv-extra-item{border:1px solid #dde3eb;border-radius:var(--radius,14px);padding:1.8rem 2rem;background:#fff}
+.serv-extra-item h3{margin:0 0 .5rem}
+.serv-extra-item p{font-size:.93rem;margin:0 0 1rem}
+.serv-extra-dark{background:linear-gradient(150deg,var(--navy-900),var(--navy-700));border-color:transparent;color:rgba(255,255,255,.78)}
+.serv-extra-dark h3{color:#fff}
+@media (max-width:760px){.serv-extra{grid-template-columns:1fr}}

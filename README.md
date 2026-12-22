@@ -30,8 +30,9 @@ mg-ingenieria.html               Versión de un solo archivo, para abrir sin int
    dibuja solo siguiendo el orden real de obra: terreno, zapatas, pilares, vigas y losa,
    segundo nivel, cubierta y por último las cotas
 2. **Valores** — Precisión · Seguridad · Experiencia · Compromiso
-3. **Servicios** — Cálculos estructurales, Planos estructurales, Supervisión técnica,
-   Asesoría profesional, Optimización de recursos
+3. **Servicios** — Galpones y naves industriales, Estructuras industriales y mineras,
+   Edificios de hormigón armado, Validación de estructuras existentes, Inspección técnica
+   en obra, Modificaciones y asesoría técnica; más un acceso al cotizador habitacional
 4. **Proceso** — las 4 etapas del trabajo
 5. **Proyectos realizados** — una tarjeta por proyecto con su ficha técnica y el modelo
    estructural 3D, que se abre ahí mismo con "Explorar en 3D"
