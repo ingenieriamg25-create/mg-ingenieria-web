@@ -87,20 +87,20 @@ ul{margin:0;padding:0;list-style:none}
 }
 .site-header.scrolled{background:rgba(6,21,48,.97);box-shadow:0 8px 30px rgba(0,0,0,.28)}
 .header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:76px}
-.brand{display:flex;align-items:center;gap:.7rem}
+.brand{display:flex;align-items:center;gap:.7rem;flex:none}
 .brand-mark{flex:none;height:52px;width:auto}
-.brand-text{display:flex;flex-direction:column;line-height:1}
+.brand-text{display:flex;flex-direction:column;line-height:1;white-space:nowrap}
 .brand-name{color:#fff;font-weight:600;font-size:.95rem;letter-spacing:.34em}
 .brand-tag{color:var(--gold-300);font-size:.53rem;letter-spacing:.24em;text-transform:uppercase;margin-top:5px}
 
-.nav ul{display:flex;align-items:center;gap:.35rem}
+.nav ul{display:flex;align-items:center;gap:.25rem}
 .nav a{
   display:block;padding:.55rem .85rem;color:rgba(255,255,255,.85);
   font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
   border-radius:999px;transition:color .2s,background .2s;
 }
 .nav a:not(.btn):hover,.nav a.active{color:var(--gold-300);background:rgba(255,255,255,.07)}
-.nav a.btn{color:#22190a}
+.nav a.btn{color:#22190a;margin-left:.6rem}
 
 .nav-toggle{
   display:none;flex-direction:column;justify-content:center;gap:5px;
@@ -452,7 +452,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 }
 /* El menú horizontal deja de caber junto al logo bastante antes de los
    760px, así que el desplegable entra ya en tablet. */
-@media (max-width:1080px){
+@media (max-width:1120px){
   html{scroll-padding-top:72px}
   .nav-toggle{display:flex}
   .nav{
@@ -463,7 +463,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
   .nav.open{max-height:520px}
   .nav ul{flex-direction:column;align-items:stretch;gap:0;padding:.8rem 22px 1.4rem}
   .nav a{padding:.95rem .4rem;font-size:.85rem;border-bottom:1px solid rgba(255,255,255,.07)}
-  .nav a.btn{margin-top:.9rem;justify-content:center;border-bottom:0}
+  .nav a.btn{margin-top:.9rem;margin-left:0;justify-content:center;border-bottom:0}
 }
 @media (max-width:760px){
   .cards,.steps,.contact-grid,.form-grid,.quoter-fields{grid-template-columns:1fr}
