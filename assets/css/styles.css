@@ -533,3 +533,30 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
   .proj-rev .proj-media{order:0}
   .proj-stage{aspect-ratio:4/3}
 }
+
+/* ───────── Quiénes somos ───────── */
+.about{display:grid;grid-template-columns:minmax(260px,.8fr) 1.6fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.about-card{position:relative;background:rgba(255,255,255,.04);border:1px solid rgba(230,189,109,.28);border-radius:10px;padding:2rem 1.8rem;text-align:center}
+.about-card::before,.about-card::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--gold)}
+.about-card::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.about-card::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.about-mono{width:132px;height:132px;margin:0 auto 1.4rem;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,var(--navy-600),var(--navy-900));box-shadow:0 0 0 1px rgba(230,189,109,.45),0 0 0 8px rgba(230,189,109,.08)}
+.about-mono span{font-family:var(--serif);font-size:2.9rem;color:var(--gold-300);letter-spacing:.04em}
+.about-role{font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-300);margin:0 0 .4rem}
+.about-name{font-size:1.5rem!important;font-weight:800;margin:0 0 .6rem}
+.about-title{margin:0 0 .9rem;line-height:1.5;color:rgba(255,255,255,.85)}
+.about-uni{margin:0;padding-top:.9rem;border-top:1px solid rgba(255,255,255,.12);font-size:.88rem;color:rgba(255,255,255,.65)}
+.about-body .eyebrow{color:var(--gold-300)}
+.about-lead{font-size:1.05rem;line-height:1.7;margin:1.1rem 0 2rem;color:rgba(255,255,255,.78)}
+.about-points{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 2rem}
+.about-points li{display:flex;gap:.9rem;align-items:flex-start}
+.about-points svg{flex:none;width:40px;height:40px;padding:9px;border-radius:8px;background:rgba(230,189,109,.1);
+  fill:none;stroke:var(--gold-300);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.about-points h3{font-size:1rem;margin:0 0 .3rem}
+.about-points p{margin:0;font-size:.92rem;line-height:1.55;color:rgba(255,255,255,.7)}
+@media (max-width:900px){
+  .about{grid-template-columns:1fr}
+  .about-card{max-width:380px;margin-inline:auto;width:100%}
+}
+@media (max-width:600px){.about-points{grid-template-columns:1fr}}

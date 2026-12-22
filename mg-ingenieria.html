@@ -563,6 +563,33 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
   .proj-stage{aspect-ratio:4/3}
 }
 
+/* ───────── Quiénes somos ───────── */
+.about{display:grid;grid-template-columns:minmax(260px,.8fr) 1.6fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.about-card{position:relative;background:rgba(255,255,255,.04);border:1px solid rgba(230,189,109,.28);border-radius:10px;padding:2rem 1.8rem;text-align:center}
+.about-card::before,.about-card::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--gold)}
+.about-card::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.about-card::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.about-mono{width:132px;height:132px;margin:0 auto 1.4rem;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,var(--navy-600),var(--navy-900));box-shadow:0 0 0 1px rgba(230,189,109,.45),0 0 0 8px rgba(230,189,109,.08)}
+.about-mono span{font-family:var(--serif);font-size:2.9rem;color:var(--gold-300);letter-spacing:.04em}
+.about-role{font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-300);margin:0 0 .4rem}
+.about-name{font-size:1.5rem!important;font-weight:800;margin:0 0 .6rem}
+.about-title{margin:0 0 .9rem;line-height:1.5;color:rgba(255,255,255,.85)}
+.about-uni{margin:0;padding-top:.9rem;border-top:1px solid rgba(255,255,255,.12);font-size:.88rem;color:rgba(255,255,255,.65)}
+.about-body .eyebrow{color:var(--gold-300)}
+.about-lead{font-size:1.05rem;line-height:1.7;margin:1.1rem 0 2rem;color:rgba(255,255,255,.78)}
+.about-points{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 2rem}
+.about-points li{display:flex;gap:.9rem;align-items:flex-start}
+.about-points svg{flex:none;width:40px;height:40px;padding:9px;border-radius:8px;background:rgba(230,189,109,.1);
+  fill:none;stroke:var(--gold-300);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.about-points h3{font-size:1rem;margin:0 0 .3rem}
+.about-points p{margin:0;font-size:.92rem;line-height:1.55;color:rgba(255,255,255,.7)}
+@media (max-width:900px){
+  .about{grid-template-columns:1fr}
+  .about-card{max-width:380px;margin-inline:auto;width:100%}
+}
+@media (max-width:600px){.about-points{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -589,6 +616,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
         <li><a href="#servicios">Servicios</a></li>
         <li><a href="#proceso">Proceso</a></li>
         <li><a href="#proyectos">Proyectos</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
         <li><a href="#cotizador">Cotizador</a></li>
         <li><a href="#faq">Preguntas</a></li>
         <li><a href="#contacto">Contacto</a></li>
@@ -926,6 +954,27 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
   </div>
 </section>
 
+<!-- ══════════ NOSOTROS ══════════ -->
+<section class="section section-dark" id="nosotros">
+  <div class="container about">
+    <aside class="about-card reveal" aria-label="Ingeniero a cargo">
+      <div class="about-mono" aria-hidden="true"><span>MA</span></div>
+      <p class="about-role">Ingeniero a cargo</p>
+      <h3 class="about-name">Marco Aguayo</h3>
+      <p class="about-title">Ingeniero Civil en Obras Civiles<br>Mención Estructuras</p>
+      <p class="about-uni">Universidad de Talca</p>
+    </aside>
+    <div class="about-body">
+      <header class="reveal">
+        <p class="eyebrow"><span class="line"></span> Quiénes somos</p>
+        <h2>Un ingeniero,<br><span class="gold">de principio a fin</span></h2>
+        <p class="about-lead">MG Ingeniería es una oficina de cálculo estructural con base en Curicó. Cada proyecto lo desarrolla y lo firma Marco Aguayo: el mismo ingeniero que responde tu primer mensaje es quien modela la estructura, escribe la memoria de cálculo y te acompaña hasta la obra.</p>
+      </header>
+      <ul class="about-points reveal"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c1.6-3 4.5-4.5 8-4.5s6.4 1.5 8 4.5"/><circle cx="12" cy="8" r="3.6"/></svg><div><h3>Trato directo</h3><p>Hablas con el ingeniero que calcula y firma tu proyecto, no con un intermediario. Las dudas se resuelven en la misma conversación.</p></div></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2l-8 4.6-8-4.6V7.4z"/><path d="M4 7.4l8 4.6 8-4.6M12 12v9.2"/></svg><div><h3>Modelo completo en 3D</h3><p>Cada estructura se modela con sus perfiles, uniones y fundaciones reales antes de dibujar los planos.</p></div></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><div><h3>Normativa chilena vigente</h3><p>Diseño según NCh433 sísmica, NCh430 hormigón armado, NCh1198 madera y especificación AISC para acero.</p></div></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20V10l5-4 5 4v10"/><path d="M10 20v-5h4v5"/></svg><div><h3>Acompañamiento en obra</h3><p>Respondemos consultas del constructor y visitamos la obra en los hitos clave cuando el proyecto lo requiere.</p></div></li></ul>
+    </div>
+  </div>
+</section>
+
 <!-- ══════════ COTIZADOR ══════════ -->
 <section class="section" id="cotizador">
   <div class="container">
@@ -1218,6 +1267,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "name": "MG Ingeniería",
+  "founder": { "@type": "Person", "name": "Marco Aguayo", "jobTitle": "Ingeniero Civil en Obras Civiles, mención Estructuras", "alumniOf": { "@type": "CollegeOrUniversity", "name": "Universidad de Talca" } },
   "description": "Cálculo estructural, planos estructurales, supervisión técnica y asesoría profesional.",
   "image": "https://mgingenieria.cl/assets/img/og.jpg",
   "telephone": "+56996761602",
