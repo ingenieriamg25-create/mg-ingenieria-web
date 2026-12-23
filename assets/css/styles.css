@@ -590,3 +590,20 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .err404 h1{font-size:clamp(2.4rem,6vw,4rem);margin:.4rem 0 1.2rem}
 .err404 .lead{margin-inline:auto;max-width:560px}
 .err404 .hero-actions{justify-content:center}
+
+/* ───────── Cotizador: modo industrial ───────── */
+.quoter[data-modo="hab"] .q-ind,
+.quoter[data-modo="ind"] .q-hab{display:none}
+.quoter[data-tipo="galpon"] .q-estr,
+.quoter[data-tipo="industrial"] .q-galpon{display:none}
+.q-dims{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.q-dim{display:flex;flex-direction:column;gap:.35rem;text-transform:none;letter-spacing:0;font-weight:600;font-size:.8rem;color:var(--body)}
+.q-area{margin:.2rem 0 0;font-size:.84rem;color:var(--gold-600);font-weight:600;min-height:1.2em}
+.opc{text-transform:none;letter-spacing:0;font-weight:500;color:var(--body)}
+.q-ind-plazo{font-size:clamp(1.6rem,3.4vw,2.1rem)}
+.q-mail{margin-top:.7rem}
+.q-error{font-size:.8rem;color:#ffb4aa;margin:0 0 .8rem;min-height:0}
+.q-error:empty,.q-ok:empty{display:none}
+.q-ok{font-size:.8rem;color:#a7f3c0;margin:.9rem 0 0}
+.q-ok a{color:#fff;text-decoration:underline}
+@media (max-width:430px){.q-dims{grid-template-columns:1fr 1fr}}

@@ -86,9 +86,11 @@ cotizador más exacto" usando esos factores, la respuesta es no, y hay que decir
 cotizador entrega un **rango referencial** a propósito, y el ajuste fino se hace en la
 conversación con el cliente.
 
-Por la misma razón el cotizador cubre solo proyectos habitacionales y ampliaciones. Las
-consultas de estructura industrial, torres de acero y acceso vehicular se canalizan por el
-formulario.
+Por la misma razón el cotizador muestra precio solo para proyectos habitacionales y
+ampliaciones. Para "Galpón o nave industrial" y "Estructura industrial o minera" tiene un
+modo industrial **sin precio**: pide dimensiones, puente grúa, ubicación, suelo y plazo, y abre
+WhatsApp o el correo con la solicitud ya escrita (promesa al cliente: propuesta técnica en
+48 h hábiles). No agregar precios industriales al sitio: el dueño decidió no publicarlos.
 
 **2. La animación del sketch de la portada es delicada.**
 El sketch estructural se dibuja solo, por etapas, siguiendo el orden real de obra: terreno,

@@ -277,8 +277,20 @@ function fueraDeTabla(mensaje) {
   qUf.textContent = mensaje;
 }
 
+const quoter = document.getElementById('quoter');
+const TIPOS_INDUSTRIALES = ['galpon', 'industrial'];
+
 function calcular() {
   if (!qTipo) return;
+
+  // Galpones y estructuras industriales no llevan precio automático:
+  // el cotizador pasa a reunir los datos para una propuesta técnica.
+  const industrial = TIPOS_INDUSTRIALES.includes(qTipo.value);
+  if (quoter) {
+    quoter.dataset.modo = industrial ? 'ind' : 'hab';
+    quoter.dataset.tipo = qTipo.value;
+  }
+  if (industrial) return;
 
   const m2 = Number(qM2.value);
   if (qOut) qOut.textContent = m2.toLocaleString('es-CL');
@@ -371,6 +383,96 @@ async function cargarUF() {
 }
 cargarUF();
 
+/* ============================================================
+   4c. Cotizador industrial: sin precio, arma la solicitud
+   ------------------------------------------------------------
+   Reúne los datos que hacen falta para cotizar un galpón o una
+   estructura industrial y abre WhatsApp o el correo con el
+   mensaje ya escrito. No calcula ni muestra valores.
+   ============================================================ */
+const qi = id => document.getElementById('qi-' + id);
+const qiNum = id => {
+  const v = parseFloat(String(qi(id)?.value || '').replace(',', '.'));
+  return Number.isFinite(v) && v > 0 ? v : null;
+};
+const fmt = n => n.toLocaleString('es-CL', { maximumFractionDigits: 1 });
+
+function qiArea() {
+  const luz = qiNum('luz'), largo = qiNum('largo');
+  const out = qi('area');
+  if (!out) return;
+  out.textContent = (luz && largo) ? `Superficie en planta: ${fmt(luz * largo)} m²` : '';
+}
+
+function qiGrua() {
+  const wrap = document.getElementById('qi-cap-wrap');
+  if (wrap) wrap.hidden = qi('grua')?.value !== 'Sí';
+}
+
+['luz', 'largo'].forEach(k => qi(k)?.addEventListener('input', qiArea));
+qi('grua')?.addEventListener('change', qiGrua);
+
+function qiValidar() {
+  const err = qi('error');
+  const falta = [];
+  const tipo = qTipo?.value;
+  if (!qi('ubic')?.value.trim()) falta.push('la ubicación');
+  if (tipo === 'galpon' && !(qiNum('luz') && qiNum('largo'))) falta.push('las dimensiones (luz y largo)');
+  if (tipo === 'industrial' && !qi('desc')?.value.trim()) falta.push('qué estructura necesitas');
+  if (err) err.textContent = falta.length
+    ? `Para preparar la propuesta indícanos ${falta.join(', ').replace(/, ([^,]*)$/, ' y $1')}.`
+    : '';
+  return falta.length === 0;
+}
+
+function qiResumen() {
+  const tipo = qTipo.options[qTipo.selectedIndex].text;
+  const luz = qiNum('luz'), largo = qiNum('largo'), alto = qiNum('alto');
+  let dims = null;
+  if (qTipo.value === 'galpon' && luz && largo) {
+    dims = `luz ${fmt(luz)} m × largo ${fmt(largo)} m`
+      + (alto ? ` × altura ${fmt(alto)} m` : '')
+      + ` (${fmt(luz * largo)} m² en planta)`;
+  }
+  const grua = qi('grua').value === 'Sí' && qiNum('cap')
+    ? `Sí, ${fmt(qiNum('cap'))} t aprox.` : qi('grua').value;
+  const coment = qi('coment')?.value.trim();
+  return [
+    `*Solicitud de propuesta técnica: ${tipo}*`,
+    '',
+    qTipo.value === 'industrial' ? `*Estructura:* ${qi('desc').value.trim()}` : null,
+    dims ? `*Dimensiones:* ${dims}` : null,
+    `*Puente grúa o equipos:* ${grua}`,
+    `*Ubicación:* ${qi('ubic').value.trim()}`,
+    `*Mecánica de suelos:* ${qi('suelo').value}`,
+    `*Plazo requerido:* ${qi('plazo').value}`,
+    coment ? `*Comentarios:* ${coment}` : null,
+    '',
+    `_Enviado desde el cotizador de mgingenieria.cl · ${new Date().toLocaleString('es-CL')}_`
+  ].filter(l => l !== null).join('\n');
+}
+
+qi('wa')?.addEventListener('click', () => {
+  if (!qiValidar()) return;
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(qiResumen())}`, '_blank', 'noopener');
+  qi('ok').textContent = '✓ Abrimos WhatsApp con tu solicitud lista. Solo presiona enviar.';
+});
+
+qi('mail')?.addEventListener('click', () => {
+  if (!qiValidar()) return;
+  const asunto = `Solicitud de propuesta técnica: ${qTipo.options[qTipo.selectedIndex].text}`;
+  const cuerpo = qiResumen().replace(/\*/g, '').replace(/_/g, '');
+  window.location.href =
+    `mailto:${CONFIG.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  const gmail = document.createElement('a');
+  gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1'
+    + `&to=${encodeURIComponent(CONFIG.email)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  gmail.target = '_blank';
+  gmail.rel = 'noopener';
+  gmail.textContent = 'ábrela en Gmail';
+  qi('ok').replaceChildren('✓ Abrimos tu correo con la solicitud lista. ¿No se abrió? ', gmail, '.');
+});
+
 /* Botón del cotizador: precarga el formulario con lo seleccionado */
 document.getElementById('q-send')?.addEventListener('click', () => {
   const m2Field = document.getElementById('f-m2');
@@ -383,11 +485,9 @@ document.getElementById('q-send')?.addEventListener('click', () => {
   const tipoField = document.getElementById('f-tipo');
   if (tipoField && qTipo) tipoField.value = mapaTipo[qTipo.value] ?? '';
 
-  // El proyecto estructural del cotizador cubre cálculo y planos
+  // El cotizador habitacional corresponde al servicio de viviendas y ampliaciones
   document.querySelectorAll('#requestForm input[name="servicio"]').forEach(chk => {
-    if (chk.value === 'Cálculos estructurales' || chk.value === 'Planos estructurales') {
-      chk.checked = true;
-    }
+    if (chk.value === 'Vivienda o ampliación') chk.checked = true;
   });
 
   // Materialidad y adicionales elegidos viajan en la descripción

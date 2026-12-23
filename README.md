@@ -38,7 +38,8 @@ mg-ingenieria.html               Versión de un solo archivo, para abrir sin int
    estructural 3D, que se abre ahí mismo con "Explorar en 3D"
 6. **Quiénes somos** — el ingeniero responsable y la capacidad técnica de la oficina, orientada a constructoras e industria. La foto aún no está:
    en su lugar van las iniciales "MA" dentro del círculo (`.about-mono`)
-7. **Cotizador estimativo** — entrega un rango referencial al instante
+7. **Cotizador** — rango referencial al instante para viviendas y ampliaciones; para galpones
+   y estructuras industriales reúne los datos y arma la solicitud de propuesta (sin precio)
 8. **Solicitud de servicio** — formulario que se envía por WhatsApp o correo
 9. **Preguntas frecuentes**
 10. **Contacto** — WhatsApp, correo, ubicación y horario

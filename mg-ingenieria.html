@@ -620,6 +620,23 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .err404 .lead{margin-inline:auto;max-width:560px}
 .err404 .hero-actions{justify-content:center}
 
+/* ───────── Cotizador: modo industrial ───────── */
+.quoter[data-modo="hab"] .q-ind,
+.quoter[data-modo="ind"] .q-hab{display:none}
+.quoter[data-tipo="galpon"] .q-estr,
+.quoter[data-tipo="industrial"] .q-galpon{display:none}
+.q-dims{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.q-dim{display:flex;flex-direction:column;gap:.35rem;text-transform:none;letter-spacing:0;font-weight:600;font-size:.8rem;color:var(--body)}
+.q-area{margin:.2rem 0 0;font-size:.84rem;color:var(--gold-600);font-weight:600;min-height:1.2em}
+.opc{text-transform:none;letter-spacing:0;font-weight:500;color:var(--body)}
+.q-ind-plazo{font-size:clamp(1.6rem,3.4vw,2.1rem)}
+.q-mail{margin-top:.7rem}
+.q-error{font-size:.8rem;color:#ffb4aa;margin:0 0 .8rem;min-height:0}
+.q-error:empty,.q-ok:empty{display:none}
+.q-ok{font-size:.8rem;color:#a7f3c0;margin:.9rem 0 0}
+.q-ok a{color:#fff;text-decoration:underline}
+@media (max-width:430px){.q-dims{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body>
@@ -1005,21 +1022,27 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 <section class="section" id="cotizador">
   <div class="container">
     <header class="section-head reveal">
-      <p class="eyebrow center"><span class="line"></span> Cotizador estimativo <span class="line"></span></p>
-      <h2>Hazte una idea<br><span class="gold">antes de escribirnos</span></h2>
-      <p class="section-sub">Calcula un rango referencial en segundos. El valor final siempre se confirma tras revisar los antecedentes del proyecto.</p>
+      <p class="eyebrow center"><span class="line"></span> Cotizador <span class="line"></span></p>
+      <h2>Cotiza tu proyecto<br><span class="gold">en minutos</span></h2>
+      <p class="section-sub">Viviendas y ampliaciones: rango referencial al instante. Galpones y estructuras industriales: envía los datos clave y recibe una propuesta técnica en 48 h hábiles.</p>
     </header>
 
-    <div class="quoter reveal">
+    <div class="quoter reveal" id="quoter" data-modo="hab">
       <div class="quoter-fields">
         <div class="field">
           <label for="q-tipo">Tipo de proyecto</label>
           <select id="q-tipo">
-            <option value="habitacional">Vivienda u obra habitacional</option>
-            <option value="ampliacion">Ampliación de vivienda</option>
+            <optgroup label="Vivienda · valor referencial al instante">
+              <option value="habitacional" selected>Vivienda u obra habitacional</option>
+              <option value="ampliacion">Ampliación de vivienda</option>
+            </optgroup>
+            <optgroup label="Industria · propuesta técnica en 48 h">
+              <option value="galpon">Galpón o nave industrial</option>
+              <option value="industrial">Estructura industrial o minera</option>
+            </optgroup>
           </select>
         </div>
-        <div class="field">
+        <div class="field q-hab">
           <label for="q-material">Materialidad principal</label>
           <select id="q-material">
             <option value="albanileria">Albañilería confinada</option>
@@ -1032,26 +1055,90 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
             <option value="mixto">Mixto</option>
           </select>
         </div>
-        <div class="field field-wide">
+        <div class="field field-wide q-hab">
           <label for="q-m2">Superficie aproximada: <output id="q-m2-out">120</output> m²</label>
           <input type="range" id="q-m2" min="20" max="600" step="5" value="120">
         </div>
-        <div class="field field-wide">
+        <div class="field field-wide q-hab">
           <span class="label">¿Agregar algo más?</span>
           <div class="chips">
             <label class="chip"><input type="checkbox" id="q-eett" value="Especificaciones técnicas"><span>Especificaciones técnicas</span></label>
             <label class="chip"><input type="checkbox" id="q-cub" value="Cubicación de materiales"><span>Cubicación de materiales</span></label>
           </div>
         </div>
+
+        <!-- Modo industrial: sin precio, reúne los datos para la propuesta -->
+        <div class="field q-ind">
+          <label for="qi-ubic">Ubicación de la obra</label>
+          <input type="text" id="qi-ubic" placeholder="Comuna o región" autocomplete="address-level2">
+        </div>
+        <div class="field field-wide q-ind q-galpon">
+          <span class="label">Dimensiones aproximadas</span>
+          <div class="q-dims">
+            <label class="q-dim"><span>Luz (m)</span><input type="number" id="qi-luz" min="1" step="0.5" inputmode="decimal" placeholder="20"></label>
+            <label class="q-dim"><span>Largo (m)</span><input type="number" id="qi-largo" min="1" step="0.5" inputmode="decimal" placeholder="40"></label>
+            <label class="q-dim"><span>Altura (m)</span><input type="number" id="qi-alto" min="1" step="0.5" inputmode="decimal" placeholder="8"></label>
+          </div>
+          <p class="q-area" id="qi-area" aria-live="polite"></p>
+        </div>
+        <div class="field field-wide q-ind q-estr">
+          <label for="qi-desc">¿Qué estructura necesitas?</label>
+          <input type="text" id="qi-desc" placeholder="Ej.: plataforma para equipo de 12 t, soporte de estanque, torre de 15 m">
+        </div>
+        <div class="field q-ind">
+          <label for="qi-grua">Puente grúa o equipos</label>
+          <select id="qi-grua">
+            <option value="No">No</option>
+            <option value="Sí">Sí</option>
+            <option value="Por definir">Por definir</option>
+          </select>
+        </div>
+        <div class="field q-ind" id="qi-cap-wrap" hidden>
+          <label for="qi-cap">Capacidad o peso aprox. (t)</label>
+          <input type="number" id="qi-cap" min="0" step="0.5" inputmode="decimal" placeholder="10">
+        </div>
+        <div class="field q-ind">
+          <label for="qi-suelo">Mecánica de suelos</label>
+          <select id="qi-suelo">
+            <option value="Sí, disponible">Sí, disponible</option>
+            <option value="En trámite">En trámite</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+        <div class="field q-ind">
+          <label for="qi-plazo">Plazo requerido</label>
+          <select id="qi-plazo">
+            <option value="Lo antes posible">Lo antes posible</option>
+            <option value="Dentro de 1 mes" selected>Dentro de 1 mes</option>
+            <option value="En 2 a 3 meses">En 2 a 3 meses</option>
+            <option value="En evaluación">En evaluación</option>
+          </select>
+        </div>
+        <div class="field field-wide q-ind">
+          <label for="qi-coment">Comentarios <span class="opc">(opcional)</span></label>
+          <input type="text" id="qi-coment" placeholder="Uso, cerramientos, entrepiso, plazo de licitación…">
+        </div>
       </div>
 
       <div class="quoter-result" aria-live="polite">
+        <div class="q-hab">
         <p class="quoter-label">Rango referencial estimado · valores netos + IVA</p>
         <p class="quoter-value"><span id="q-min">—</span> <span class="sep">a</span> <span id="q-max">—</span></p>
         <p class="quoter-uf" id="q-uf"></p>
         <p class="quoter-fuente" id="q-fuente">Consultando el valor de la UF…</p>
         <p class="quoter-note">Valor referencial calculado automáticamente. <strong>No constituye una cotización formal</strong> ni compromiso comercial: depende de la complejidad, el terreno y los antecedentes del proyecto.</p>
         <a class="btn btn-gold btn-block" href="#solicitud" id="q-send">Pedir cotización formal</a>
+        </div>
+        <div class="q-ind">
+          <p class="quoter-label">Propuesta técnica a medida</p>
+          <p class="quoter-value q-ind-plazo">48 h hábiles</p>
+          <p class="quoter-uf">Alcance, normativa, plazo y valor por escrito</p>
+          <p class="quoter-note">En estructuras industriales el valor depende de las cargas, los equipos, la ubicación y el suelo. Con estos datos preparamos una propuesta técnica conforme a NCh2369 y NCh433, <strong>sin compromiso</strong>.</p>
+          <p class="q-error" id="qi-error" role="alert"></p>
+          <button type="button" class="btn btn-gold btn-block" id="qi-wa">Recibir propuesta por WhatsApp</button>
+          <button type="button" class="btn btn-outline btn-block q-mail" id="qi-mail">Enviar por correo</button>
+          <p class="q-ok" id="qi-ok" role="status"></p>
+        </div>
       </div>
     </div>
   </div>
@@ -1293,7 +1380,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
     </div>
   </div>
   <div class="container footer-bottom">
-    <p>© <span id="year">2026</span> MG Ingeniería. Todos los derechos reservados. · <a href="#cotizador">Cotizador habitacional</a> · <a href="#faq">Preguntas frecuentes</a> · <a href="privacidad.html">Política de privacidad</a></p>
+    <p>© <span id="year">2026</span> MG Ingeniería. Todos los derechos reservados. · <a href="#cotizador">Cotizador</a> · <a href="#faq">Preguntas frecuentes</a> · <a href="privacidad.html">Política de privacidad</a></p>
     <p><a href="#inicio">Volver arriba ↑</a></p>
   </div>
 </footer>
@@ -1623,8 +1710,20 @@ function fueraDeTabla(mensaje) {
   qUf.textContent = mensaje;
 }
 
+const quoter = document.getElementById('quoter');
+const TIPOS_INDUSTRIALES = ['galpon', 'industrial'];
+
 function calcular() {
   if (!qTipo) return;
+
+  // Galpones y estructuras industriales no llevan precio automático:
+  // el cotizador pasa a reunir los datos para una propuesta técnica.
+  const industrial = TIPOS_INDUSTRIALES.includes(qTipo.value);
+  if (quoter) {
+    quoter.dataset.modo = industrial ? 'ind' : 'hab';
+    quoter.dataset.tipo = qTipo.value;
+  }
+  if (industrial) return;
 
   const m2 = Number(qM2.value);
   if (qOut) qOut.textContent = m2.toLocaleString('es-CL');
@@ -1717,6 +1816,96 @@ async function cargarUF() {
 }
 cargarUF();
 
+/* ============================================================
+   4c. Cotizador industrial: sin precio, arma la solicitud
+   ------------------------------------------------------------
+   Reúne los datos que hacen falta para cotizar un galpón o una
+   estructura industrial y abre WhatsApp o el correo con el
+   mensaje ya escrito. No calcula ni muestra valores.
+   ============================================================ */
+const qi = id => document.getElementById('qi-' + id);
+const qiNum = id => {
+  const v = parseFloat(String(qi(id)?.value || '').replace(',', '.'));
+  return Number.isFinite(v) && v > 0 ? v : null;
+};
+const fmt = n => n.toLocaleString('es-CL', { maximumFractionDigits: 1 });
+
+function qiArea() {
+  const luz = qiNum('luz'), largo = qiNum('largo');
+  const out = qi('area');
+  if (!out) return;
+  out.textContent = (luz && largo) ? `Superficie en planta: ${fmt(luz * largo)} m²` : '';
+}
+
+function qiGrua() {
+  const wrap = document.getElementById('qi-cap-wrap');
+  if (wrap) wrap.hidden = qi('grua')?.value !== 'Sí';
+}
+
+['luz', 'largo'].forEach(k => qi(k)?.addEventListener('input', qiArea));
+qi('grua')?.addEventListener('change', qiGrua);
+
+function qiValidar() {
+  const err = qi('error');
+  const falta = [];
+  const tipo = qTipo?.value;
+  if (!qi('ubic')?.value.trim()) falta.push('la ubicación');
+  if (tipo === 'galpon' && !(qiNum('luz') && qiNum('largo'))) falta.push('las dimensiones (luz y largo)');
+  if (tipo === 'industrial' && !qi('desc')?.value.trim()) falta.push('qué estructura necesitas');
+  if (err) err.textContent = falta.length
+    ? `Para preparar la propuesta indícanos ${falta.join(', ').replace(/, ([^,]*)$/, ' y $1')}.`
+    : '';
+  return falta.length === 0;
+}
+
+function qiResumen() {
+  const tipo = qTipo.options[qTipo.selectedIndex].text;
+  const luz = qiNum('luz'), largo = qiNum('largo'), alto = qiNum('alto');
+  let dims = null;
+  if (qTipo.value === 'galpon' && luz && largo) {
+    dims = `luz ${fmt(luz)} m × largo ${fmt(largo)} m`
+      + (alto ? ` × altura ${fmt(alto)} m` : '')
+      + ` (${fmt(luz * largo)} m² en planta)`;
+  }
+  const grua = qi('grua').value === 'Sí' && qiNum('cap')
+    ? `Sí, ${fmt(qiNum('cap'))} t aprox.` : qi('grua').value;
+  const coment = qi('coment')?.value.trim();
+  return [
+    `*Solicitud de propuesta técnica: ${tipo}*`,
+    '',
+    qTipo.value === 'industrial' ? `*Estructura:* ${qi('desc').value.trim()}` : null,
+    dims ? `*Dimensiones:* ${dims}` : null,
+    `*Puente grúa o equipos:* ${grua}`,
+    `*Ubicación:* ${qi('ubic').value.trim()}`,
+    `*Mecánica de suelos:* ${qi('suelo').value}`,
+    `*Plazo requerido:* ${qi('plazo').value}`,
+    coment ? `*Comentarios:* ${coment}` : null,
+    '',
+    `_Enviado desde el cotizador de mgingenieria.cl · ${new Date().toLocaleString('es-CL')}_`
+  ].filter(l => l !== null).join('\n');
+}
+
+qi('wa')?.addEventListener('click', () => {
+  if (!qiValidar()) return;
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(qiResumen())}`, '_blank', 'noopener');
+  qi('ok').textContent = '✓ Abrimos WhatsApp con tu solicitud lista. Solo presiona enviar.';
+});
+
+qi('mail')?.addEventListener('click', () => {
+  if (!qiValidar()) return;
+  const asunto = `Solicitud de propuesta técnica: ${qTipo.options[qTipo.selectedIndex].text}`;
+  const cuerpo = qiResumen().replace(/\*/g, '').replace(/_/g, '');
+  window.location.href =
+    `mailto:${CONFIG.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  const gmail = document.createElement('a');
+  gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1'
+    + `&to=${encodeURIComponent(CONFIG.email)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  gmail.target = '_blank';
+  gmail.rel = 'noopener';
+  gmail.textContent = 'ábrela en Gmail';
+  qi('ok').replaceChildren('✓ Abrimos tu correo con la solicitud lista. ¿No se abrió? ', gmail, '.');
+});
+
 /* Botón del cotizador: precarga el formulario con lo seleccionado */
 document.getElementById('q-send')?.addEventListener('click', () => {
   const m2Field = document.getElementById('f-m2');
@@ -1729,11 +1918,9 @@ document.getElementById('q-send')?.addEventListener('click', () => {
   const tipoField = document.getElementById('f-tipo');
   if (tipoField && qTipo) tipoField.value = mapaTipo[qTipo.value] ?? '';
 
-  // El proyecto estructural del cotizador cubre cálculo y planos
+  // El cotizador habitacional corresponde al servicio de viviendas y ampliaciones
   document.querySelectorAll('#requestForm input[name="servicio"]').forEach(chk => {
-    if (chk.value === 'Cálculos estructurales' || chk.value === 'Planos estructurales') {
-      chk.checked = true;
-    }
+    if (chk.value === 'Vivienda o ampliación') chk.checked = true;
   });
 
   // Materialidad y adicionales elegidos viajan en la descripción
