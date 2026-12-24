@@ -607,3 +607,10 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .q-ok{font-size:.8rem;color:#a7f3c0;margin:.9rem 0 0}
 .q-ok a{color:#fff;text-decoration:underline}
 @media (max-width:430px){.q-dims{grid-template-columns:1fr 1fr}}
+
+/* ───────── Quiénes somos: cifras ───────── */
+.about-cifras{display:flex;flex-wrap:wrap;gap:1rem 2.6rem;margin:1.6rem 0 .6rem}
+.about-cifras div{display:flex;align-items:baseline;gap:.7rem}
+.about-cifras dt{font-family:var(--serif);font-size:2.1rem;line-height:1;color:var(--gold-300)}
+.about-cifras dd{margin:0;max-width:15rem;font-size:.86rem;line-height:1.4;color:rgba(255,255,255,.75)}
+.about-ciudades{font-size:.86rem;color:rgba(255,255,255,.55);margin:0 0 2rem}
