@@ -644,6 +644,52 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .about-cifras dd{margin:0;max-width:15rem;font-size:.86rem;line-height:1.4;color:rgba(255,255,255,.75)}
 .about-ciudades{font-size:.86rem;color:rgba(255,255,255,.55);margin:0 0 2rem}
 
+/* ───────── Opiniones de clientes ───────── */
+.section-soft{background:var(--bg-soft);border-top:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.form-light{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);
+  box-shadow:var(--shadow);padding:clamp(1.4rem,4vw,2.6rem);
+}
+.form-light .check{color:var(--body)}
+.form-nota{margin:.4rem 0 0;font-size:.8rem;color:var(--body)}
+.form-nota a{color:inherit;text-decoration:underline}
+.form-light .form-status{color:var(--gold-600)}
+.form-light .form-status.ok{color:#1d7a46}
+.form-light .form-status.err{color:#c9382a}
+.btn-outline-dark{background:transparent;color:var(--navy-800);box-shadow:inset 0 0 0 2px var(--navy-800)}
+.btn-outline-dark:hover{background:rgba(10,31,68,.06)}
+
+.rating{border:0;padding:0;margin:0;min-width:0}
+.rating legend{padding:0;margin-bottom:.45rem}
+.stars{display:flex;align-items:center;flex-wrap:wrap;gap:.15rem}
+.stars input{position:absolute;opacity:0;width:0;height:0}
+.stars label{
+  width:44px;height:44px;cursor:pointer;
+  background:no-repeat center/36px url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23d7dee8' d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'/%3E%3C/svg%3E");
+  transition:transform .15s;
+}
+.stars label.on{
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23c8952f' d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'/%3E%3C/svg%3E");
+}
+.stars label:hover{transform:scale(1.12)}
+.stars input:focus-visible + label{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+.stars-txt{margin-left:.7rem;font-size:.9rem;font-weight:600;color:var(--body)}
+.stars.invalid label{filter:drop-shadow(0 0 2px rgba(224,90,77,.6))}
+
+.testimonios{margin-bottom:clamp(2.4rem,5vw,3.4rem)}
+.testimonios-titulo{text-align:center;font-size:1.15rem;margin-bottom:1.4rem}
+.testimonios-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}
+.testimonio{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:1.5rem;margin:0;display:flex;flex-direction:column;gap:.8rem;
+}
+.testimonio-stars{color:var(--gold);font-size:1.1rem;letter-spacing:.12em}
+.testimonio blockquote{margin:0;font-size:.95rem;line-height:1.6;color:var(--ink)}
+.testimonio figcaption{margin-top:auto;font-size:.84rem;color:var(--body)}
+.testimonio figcaption strong{color:var(--ink)}
+@media (max-width:760px){.stars label{width:40px;height:40px;background-size:32px}}
+
 </style>
 </head>
 <body>
@@ -1320,6 +1366,77 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
   </div>
 </section>
 
+<!-- ══════════ OPINIONES ══════════ -->
+<section class="section section-soft" id="opiniones">
+  <div class="container narrow">
+    <header class="section-head reveal">
+      <p class="eyebrow center"><span class="line"></span> Opiniones <span class="line"></span></p>
+      <h2>Evalúa nuestro<br><span class="gold">servicio</span></h2>
+      <p class="section-sub">¿Trabajaste con nosotros? Toma menos de un minuto. Si lo autorizas, publicamos tu comentario en este sitio.</p>
+    </header>
+
+    <!-- Opiniones publicadas: se muestran solas cuando hay 3 o más en OPINIONES (main.js) -->
+    <div class="testimonios" id="testimonios" hidden>
+      <h3 class="testimonios-titulo">Lo que dicen nuestros clientes</h3>
+      <div class="testimonios-grid" id="testimoniosGrid"></div>
+    </div>
+
+    <form class="form form-light reveal" id="reviewForm" novalidate>
+      <div class="form-grid">
+        <fieldset class="field field-wide rating">
+          <legend class="label">Tu evaluación <span class="req">*</span></legend>
+          <div class="stars" id="stars">
+            <input type="radio" name="estrellas" id="st-1" value="1"><label for="st-1" title="Malo"><span class="sr">1 estrella</span></label>
+            <input type="radio" name="estrellas" id="st-2" value="2"><label for="st-2" title="Regular"><span class="sr">2 estrellas</span></label>
+            <input type="radio" name="estrellas" id="st-3" value="3"><label for="st-3" title="Bueno"><span class="sr">3 estrellas</span></label>
+            <input type="radio" name="estrellas" id="st-4" value="4"><label for="st-4" title="Muy bueno"><span class="sr">4 estrellas</span></label>
+            <input type="radio" name="estrellas" id="st-5" value="5"><label for="st-5" title="Excelente"><span class="sr">5 estrellas</span></label>
+            <span class="stars-txt" id="starsTxt" aria-hidden="true">Elige de 1 a 5 estrellas</span>
+          </div>
+          <p class="error" data-for="estrellas"></p>
+        </fieldset>
+
+        <div class="field field-wide">
+          <label for="r-nombre">Nombre o empresa <span class="req">*</span></label>
+          <input type="text" id="r-nombre" autocomplete="organization" required placeholder="Ej: Juan Pérez, Constructora del Maule">
+          <p class="error" data-for="r-nombre"></p>
+        </div>
+
+        <div class="field field-wide">
+          <label for="r-msg">Comentario <span class="req">*</span></label>
+          <textarea id="r-msg" rows="3" required maxlength="600" placeholder="¿Cómo fue trabajar con nosotros?"></textarea>
+          <p class="error" data-for="r-msg"></p>
+        </div>
+
+        <div class="hp" aria-hidden="true">
+          <label for="r-web">No completar</label>
+          <input type="text" id="r-web" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="field field-wide">
+          <label class="check">
+            <input type="checkbox" id="r-publicar">
+            <span>Pueden publicar mi comentario en el sitio web.</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-whatsapp" id="rWhats">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-ico"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2m5.5 14.2c-.2.7-1.3 1.3-1.9 1.3-.5 0-1.1.2-3.6-.8-3-1.3-5-4.4-5.1-4.6s-1.2-1.6-1.2-3 .8-2.1 1-2.4c.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5l1 2.4c.1.2.1.4 0 .6l-.4.6-.3.3c-.1.2-.3.3-.1.6s.7 1.2 1.5 1.9c1 .9 1.9 1.2 2.2 1.3.2.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l2.2 1c.3.1.5.2.6.3.1.2.1.7-.1 1.3"/></svg>
+          Enviar por WhatsApp
+        </button>
+        <button type="button" class="btn btn-outline-dark" id="rMail">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="btn-ico"><path d="M3 5h18v14H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 6l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          Enviar por correo
+        </button>
+      </div>
+      <p class="form-status" id="reviewStatus" role="status" aria-live="polite"></p>
+      <p class="form-nota">Al enviar aceptas nuestra <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>
+    </form>
+  </div>
+</section>
+
 <!-- ══════════ CONTACTO ══════════ -->
 <section class="section section-dark" id="contacto">
   <div class="container">
@@ -1392,7 +1509,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
     </div>
   </div>
   <div class="container footer-bottom">
-    <p>© <span id="year">2026</span> MG Ingeniería. Todos los derechos reservados. · <a href="#cotizador">Cotizador</a> · <a href="#faq">Preguntas frecuentes</a> · <a href="privacidad.html">Política de privacidad</a></p>
+    <p>© <span id="year">2026</span> MG Ingeniería. Todos los derechos reservados. · <a href="#cotizador">Cotizador</a> · <a href="#faq">Preguntas frecuentes</a> · <a href="#opiniones">Evalúa nuestro servicio</a> · <a href="privacidad.html">Política de privacidad</a></p>
     <p><a href="#inicio">Volver arriba ↑</a></p>
   </div>
 </footer>
@@ -2148,6 +2265,147 @@ document.querySelectorAll('.proj-stage[data-modelo]').forEach(stage => {
     stage.replaceChildren(frame);
     frame.focus();
   });
+});
+
+/* ============================================================
+   6. Opiniones de clientes
+   ------------------------------------------------------------
+   El formulario no publica nada: arma un mensaje y lo abre en
+   WhatsApp o en el correo del cliente. Las opiniones aprobadas,
+   y cuyo autor autorizó publicarlas, se agregan a mano aquí.
+   El bloque público aparece solo con 3 o más.
+
+   Formato de cada una:
+   { estrellas: 5, texto: '...', nombre: 'Juan Pérez, Constructora X' }
+   ============================================================ */
+const OPINIONES = [];
+const MIN_OPINIONES = 3;
+
+(function mostrarOpiniones() {
+  const caja = document.getElementById('testimonios');
+  const grid = document.getElementById('testimoniosGrid');
+  if (!caja || !grid || OPINIONES.length < MIN_OPINIONES) return;
+
+  OPINIONES.forEach(o => {
+    const fig = document.createElement('figure');
+    fig.className = 'testimonio';
+
+    const stars = document.createElement('p');
+    stars.className = 'testimonio-stars';
+    stars.textContent = '★'.repeat(o.estrellas) + '☆'.repeat(5 - o.estrellas);
+    stars.setAttribute('aria-label', `${o.estrellas} de 5 estrellas`);
+
+    const cita = document.createElement('blockquote');
+    cita.textContent = `«${o.texto}»`;
+
+    const pie = document.createElement('figcaption');
+    const quien = document.createElement('strong');
+    quien.textContent = o.nombre;
+    pie.append(quien);
+
+    fig.append(stars, cita, pie);
+    grid.append(fig);
+  });
+  caja.hidden = false;
+})();
+
+const reviewForm   = document.getElementById('reviewForm');
+const reviewStatus = document.getElementById('reviewStatus');
+const NIVELES = ['', 'Malo', 'Regular', 'Bueno', 'Muy bueno', 'Excelente'];
+
+function estrellasElegidas() {
+  return Number(document.querySelector('#stars input:checked')?.value || 0);
+}
+
+/* Pinta las estrellas hasta n (al pasar el mouse o al elegir) */
+function pintarEstrellas(n) {
+  document.querySelectorAll('#stars label').forEach((l, i) => l.classList.toggle('on', i < n));
+  const txt = document.getElementById('starsTxt');
+  if (txt) txt.textContent = n ? NIVELES[n] : 'Elige de 1 a 5 estrellas';
+}
+
+document.querySelectorAll('#stars input').forEach(inp => {
+  inp.addEventListener('change', () => {
+    pintarEstrellas(estrellasElegidas());
+    setError('estrellas', '');
+    document.getElementById('stars').classList.remove('invalid');
+  });
+});
+document.querySelectorAll('#stars label').forEach((l, i) => {
+  l.addEventListener('mouseenter', () => pintarEstrellas(i + 1));
+});
+document.getElementById('stars')?.addEventListener('mouseleave', () => pintarEstrellas(estrellasElegidas()));
+
+function validarOpinion() {
+  let ok = true;
+  ['estrellas', 'r-nombre', 'r-msg'].forEach(k => setError(k, ''));
+  document.getElementById('stars').classList.remove('invalid');
+
+  if (!estrellasElegidas()) {
+    setError('estrellas', 'Elige cuántas estrellas le das al servicio.');
+    document.getElementById('stars').classList.add('invalid');
+    ok = false;
+  }
+  if (document.getElementById('r-nombre').value.trim().length < 2) {
+    setError('r-nombre', 'Escribe tu nombre o el de tu empresa.'); ok = false;
+  }
+  if (document.getElementById('r-msg').value.trim().length < 3) {
+    setError('r-msg', 'Escribe un comentario breve.'); ok = false;
+  }
+  if (document.getElementById('r-web').value !== '') ok = false;
+
+  if (!ok) {
+    reviewStatus.className = 'form-status err';
+    reviewStatus.textContent = 'Revisa los campos marcados para continuar.';
+    document.querySelector('#reviewForm .invalid, #reviewForm .error:not(:empty)')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  return ok;
+}
+
+function resumenOpinion() {
+  const val = id => document.getElementById(id).value.trim();
+  const n = estrellasElegidas();
+  return [
+    '*EVALUACIÓN DEL SERVICIO — MG Ingeniería*',
+    '',
+    `*Evaluación:* ${'★'.repeat(n)}${'☆'.repeat(5 - n)} (${n}/5 · ${NIVELES[n]})`,
+    `*Nombre o empresa:* ${val('r-nombre')}`,
+    '',
+    '*Comentario:*',
+    val('r-msg'),
+    '',
+    `*¿Autoriza publicarlo en el sitio?* ${document.getElementById('r-publicar').checked ? 'Sí' : 'No'}`,
+    '',
+    `_Enviado desde el sitio web · ${new Date().toLocaleString('es-CL')}_`
+  ].filter(p => p !== null).join('\n');
+}
+
+reviewForm?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!validarOpinion()) return;
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(resumenOpinion())}`,
+    '_blank', 'noopener');
+  reviewStatus.className = 'form-status ok';
+  reviewStatus.textContent = '✓ Abrimos WhatsApp con tu evaluación lista. Solo presiona enviar. ¡Gracias por tu tiempo!';
+});
+
+document.getElementById('rMail')?.addEventListener('click', () => {
+  if (!validarOpinion()) return;
+  const asunto = `Evaluación del servicio — ${document.getElementById('r-nombre').value.trim()}`;
+  const cuerpo = resumenOpinion().replace(/\*/g, '').replace(/_/g, '');
+  window.location.href =
+    `mailto:${CONFIG.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+
+  const gmail = document.createElement('a');
+  gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1'
+    + `&to=${encodeURIComponent(CONFIG.email)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  gmail.target = '_blank';
+  gmail.rel = 'noopener';
+  gmail.textContent = 'ábrela en Gmail';
+
+  reviewStatus.className = 'form-status ok';
+  reviewStatus.replaceChildren('✓ Abrimos tu correo con la evaluación lista. ¿No se abrió? ', gmail, '.');
 });
 
 </script>

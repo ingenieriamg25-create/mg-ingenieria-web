@@ -42,8 +42,10 @@ mg-ingenieria.html               Versión de un solo archivo, para abrir sin int
    y estructuras industriales reúne los datos y arma la solicitud de propuesta (sin precio)
 8. **Solicitud de servicio** — formulario que se envía por WhatsApp o correo
 9. **Preguntas frecuentes**
-10. **Contacto** — WhatsApp, correo, ubicación y horario
-11. **Botón flotante de WhatsApp** siempre visible
+10. **Opiniones** — formulario con estrellas para que los clientes evalúen el servicio; las
+    opiniones aprobadas se muestran como "Lo que dicen nuestros clientes" (desde 3)
+11. **Contacto** — WhatsApp, correo, ubicación y horario
+12. **Botón flotante de WhatsApp** siempre visible
 
 ## Cómo agregar un proyecto
 
@@ -56,6 +58,21 @@ mg-ingenieria.html               Versión de un solo archivo, para abrir sin int
    "Modelo estructural 3D".
 
 No publiques direcciones de clientes particulares: usa el nombre del proyecto.
+
+## Cómo publicar una opinión de cliente
+
+Las evaluaciones llegan por WhatsApp o correo e indican si el cliente autoriza publicarlas.
+Publica solo las autorizadas. Agrégalas al arreglo `OPINIONES` al final de
+`assets/js/main.js`:
+
+```js
+const OPINIONES = [
+  { estrellas: 5, texto: 'Comentario tal como lo escribió', nombre: 'Juan Pérez, Constructora X' },
+];
+```
+
+El bloque "Lo que dicen nuestros clientes" aparece solo cuando hay 3 o más. Para pedir una
+evaluación, envía al cliente el enlace https://mgingenieria.cl/#opiniones
 
 ## Cómo llegan las solicitudes
 

@@ -22,7 +22,8 @@ React, casi siempre la respuesta correcta es que no.
 
 ```
 index.html              Toda la página: portada, valores, servicios, proceso,
-                        proyectos, cotizador, formulario, preguntas frecuentes, contacto
+                        proyectos, cotizador, formulario, preguntas frecuentes,
+                        opiniones, contacto
 assets/css/styles.css   Estilos. Los colores y medidas son variables CSS en :root
 assets/js/main.js       Comportamiento. El bloque CONFIG del inicio manda sobre todo
 assets/img/logo-mg.png          Monograma MG, fondo transparente (cabecera)
@@ -120,6 +121,12 @@ datos, no se guarda nada. Valida los campos obligatorios y frena robots con un c
 Si algún día se quiere recibir las solicitudes por correo automáticamente, eso sí necesita
 un servicio externo (Formspree, Netlify Forms o similar) y hay que conversarlo con el
 dueño, no resolverlo por cuenta propia.
+
+El formulario de **opiniones** funciona igual: el cliente elige estrellas, escribe y lo envía
+por WhatsApp o correo. Nada se publica solo. Las opiniones van en el arreglo `OPINIONES` de
+`main.js`, y solo las que el dueño aprobó y cuyo autor marcó la autorización de publicar.
+El bloque público aparece recién con 3 o más. Nunca inventar opiniones ni usar textos de
+ejemplo en el sitio publicado.
 
 **4. La UF se consulta sola.**
 El cotizador pide la UF del día a `mindicador.cl` (API pública chilena, sin registro ni

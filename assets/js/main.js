@@ -704,3 +704,144 @@ document.querySelectorAll('.proj-stage[data-modelo]').forEach(stage => {
     frame.focus();
   });
 });
+
+/* ============================================================
+   6. Opiniones de clientes
+   ------------------------------------------------------------
+   El formulario no publica nada: arma un mensaje y lo abre en
+   WhatsApp o en el correo del cliente. Las opiniones aprobadas,
+   y cuyo autor autorizó publicarlas, se agregan a mano aquí.
+   El bloque público aparece solo con 3 o más.
+
+   Formato de cada una:
+   { estrellas: 5, texto: '...', nombre: 'Juan Pérez, Constructora X' }
+   ============================================================ */
+const OPINIONES = [];
+const MIN_OPINIONES = 3;
+
+(function mostrarOpiniones() {
+  const caja = document.getElementById('testimonios');
+  const grid = document.getElementById('testimoniosGrid');
+  if (!caja || !grid || OPINIONES.length < MIN_OPINIONES) return;
+
+  OPINIONES.forEach(o => {
+    const fig = document.createElement('figure');
+    fig.className = 'testimonio';
+
+    const stars = document.createElement('p');
+    stars.className = 'testimonio-stars';
+    stars.textContent = '★'.repeat(o.estrellas) + '☆'.repeat(5 - o.estrellas);
+    stars.setAttribute('aria-label', `${o.estrellas} de 5 estrellas`);
+
+    const cita = document.createElement('blockquote');
+    cita.textContent = `«${o.texto}»`;
+
+    const pie = document.createElement('figcaption');
+    const quien = document.createElement('strong');
+    quien.textContent = o.nombre;
+    pie.append(quien);
+
+    fig.append(stars, cita, pie);
+    grid.append(fig);
+  });
+  caja.hidden = false;
+})();
+
+const reviewForm   = document.getElementById('reviewForm');
+const reviewStatus = document.getElementById('reviewStatus');
+const NIVELES = ['', 'Malo', 'Regular', 'Bueno', 'Muy bueno', 'Excelente'];
+
+function estrellasElegidas() {
+  return Number(document.querySelector('#stars input:checked')?.value || 0);
+}
+
+/* Pinta las estrellas hasta n (al pasar el mouse o al elegir) */
+function pintarEstrellas(n) {
+  document.querySelectorAll('#stars label').forEach((l, i) => l.classList.toggle('on', i < n));
+  const txt = document.getElementById('starsTxt');
+  if (txt) txt.textContent = n ? NIVELES[n] : 'Elige de 1 a 5 estrellas';
+}
+
+document.querySelectorAll('#stars input').forEach(inp => {
+  inp.addEventListener('change', () => {
+    pintarEstrellas(estrellasElegidas());
+    setError('estrellas', '');
+    document.getElementById('stars').classList.remove('invalid');
+  });
+});
+document.querySelectorAll('#stars label').forEach((l, i) => {
+  l.addEventListener('mouseenter', () => pintarEstrellas(i + 1));
+});
+document.getElementById('stars')?.addEventListener('mouseleave', () => pintarEstrellas(estrellasElegidas()));
+
+function validarOpinion() {
+  let ok = true;
+  ['estrellas', 'r-nombre', 'r-msg'].forEach(k => setError(k, ''));
+  document.getElementById('stars').classList.remove('invalid');
+
+  if (!estrellasElegidas()) {
+    setError('estrellas', 'Elige cuántas estrellas le das al servicio.');
+    document.getElementById('stars').classList.add('invalid');
+    ok = false;
+  }
+  if (document.getElementById('r-nombre').value.trim().length < 2) {
+    setError('r-nombre', 'Escribe tu nombre o el de tu empresa.'); ok = false;
+  }
+  if (document.getElementById('r-msg').value.trim().length < 3) {
+    setError('r-msg', 'Escribe un comentario breve.'); ok = false;
+  }
+  if (document.getElementById('r-web').value !== '') ok = false;
+
+  if (!ok) {
+    reviewStatus.className = 'form-status err';
+    reviewStatus.textContent = 'Revisa los campos marcados para continuar.';
+    document.querySelector('#reviewForm .invalid, #reviewForm .error:not(:empty)')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  return ok;
+}
+
+function resumenOpinion() {
+  const val = id => document.getElementById(id).value.trim();
+  const n = estrellasElegidas();
+  return [
+    '*EVALUACIÓN DEL SERVICIO — MG Ingeniería*',
+    '',
+    `*Evaluación:* ${'★'.repeat(n)}${'☆'.repeat(5 - n)} (${n}/5 · ${NIVELES[n]})`,
+    `*Nombre o empresa:* ${val('r-nombre')}`,
+    '',
+    '*Comentario:*',
+    val('r-msg'),
+    '',
+    `*¿Autoriza publicarlo en el sitio?* ${document.getElementById('r-publicar').checked ? 'Sí' : 'No'}`,
+    '',
+    `_Enviado desde el sitio web · ${new Date().toLocaleString('es-CL')}_`
+  ].filter(p => p !== null).join('\n');
+}
+
+reviewForm?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!validarOpinion()) return;
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(resumenOpinion())}`,
+    '_blank', 'noopener');
+  reviewStatus.className = 'form-status ok';
+  reviewStatus.textContent = '✓ Abrimos WhatsApp con tu evaluación lista. Solo presiona enviar. ¡Gracias por tu tiempo!';
+});
+
+document.getElementById('rMail')?.addEventListener('click', () => {
+  if (!validarOpinion()) return;
+  const asunto = `Evaluación del servicio — ${document.getElementById('r-nombre').value.trim()}`;
+  const cuerpo = resumenOpinion().replace(/\*/g, '').replace(/_/g, '');
+  window.location.href =
+    `mailto:${CONFIG.email}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+
+  const gmail = document.createElement('a');
+  gmail.href = 'https://mail.google.com/mail/?view=cm&fs=1'
+    + `&to=${encodeURIComponent(CONFIG.email)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  gmail.target = '_blank';
+  gmail.rel = 'noopener';
+  gmail.textContent = 'ábrela en Gmail';
+
+  reviewStatus.className = 'form-status ok';
+  reviewStatus.replaceChildren('✓ Abrimos tu correo con la evaluación lista. ¿No se abrió? ', gmail, '.');
+});
