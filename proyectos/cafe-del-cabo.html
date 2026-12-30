@@ -94,6 +94,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .titlebar,aside,#menuBtn{display:none!important}
 main{border-left:0!important;grid-column:1/-1}
 .vcbar .sc,.vcbar .hint,#styles [data-s="oculta"],#styles [data-s="alambre"]{display:none!important}
+/* En el sitio solo se gira y se acerca (criterio del dueño, 30 dic 2026) */
+.vcbar,#viewcube,#home{display:none!important}
 </style>
 <div class="app">
   <div class="titlebar">
@@ -197,7 +199,7 @@ host.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(34, 1, 0.02, 250);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true; controls.dampingFactor = 0.1;
+controls.enableDamping = true; controls.dampingFactor = 0.1; controls.enablePan = false;
 
 const hemi = new THREE.HemisphereLight(0xdfeaf5, 0x6b6257, 0.35); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1df, 2.1);
@@ -1035,7 +1037,7 @@ function clearSel(){ if (hl){ scene.remove(hl); hl = null; } }
 function emptyProps(){
   propsEl.innerHTML = '<div class="ptype"><div class="ic">3D</div><div><b>Vista 3D</b><span>Ningún elemento seleccionado</span></div></div><div class="pal" style="color:var(--muted)">Haz clic en un elemento del modelo para ver sus propiedades.</div>';
 }
-function select(hit){
+function select(hit){ return;
   clearSel();
   const o = hit.object, mx = new THREE.Matrix4(); let d;
   if (o.isInstancedMesh){ d = o.userData.infos[hit.instanceId]; o.getMatrixAt(hit.instanceId, mx); mx.premultiply(o.matrixWorld); }

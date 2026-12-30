@@ -45,6 +45,10 @@ README.md               Explicación para el dueño del sitio, no para el agente
 
 Ver el sitio: abrir `index.html` con doble clic, o `python3 -m http.server` en la raíz.
 
+Al cambiar `styles.css` o `main.js`, subir el número `?v=` de sus enlaces en `index.html`,
+`privacidad.html` y `404.html` (por ejemplo, la fecha del día). GitHub Pages deja esos archivos
+en caché 10 minutos y, sin ese número, el navegador junta el HTML nuevo con el CSS viejo.
+
 Después de tocar `index.html`, `styles.css`, `main.js` o cualquier imagen, regenerar la
 versión de un solo archivo:
 

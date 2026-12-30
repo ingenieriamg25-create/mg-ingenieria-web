@@ -23,10 +23,11 @@ def main() -> None:
     css = (RAIZ / 'assets/css/styles.css').read_text(encoding='utf-8')
     js = (RAIZ / 'assets/js/main.js').read_text(encoding='utf-8')
 
-    html = html.replace('<link rel="stylesheet" href="assets/css/styles.css">',
-                        '<style>\n' + css + '\n</style>')
-    html = html.replace('<script src="assets/js/main.js"></script>',
-                        '<script>\n' + js + '\n</script>')
+    # Los enlaces llevan ?v=... para que el navegador no use una copia vieja
+    html = re.sub(r'<link rel="stylesheet" href="assets/css/styles\.css(?:\?v=[\w.-]+)?">',
+                  lambda m: '<style>\n' + css + '\n</style>', html)
+    html = re.sub(r'<script src="assets/js/main\.js(?:\?v=[\w.-]+)?"></script>',
+                  lambda m: '<script>\n' + js + '\n</script>', html)
 
     # Solo las rutas locales: las absolutas (og:image, datos estructurados)
     # deben seguir apuntando al sitio publicado.

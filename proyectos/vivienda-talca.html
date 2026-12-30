@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#071a2c">
+<title>Vivienda dos pisos · Talca · Modelo estructural · MG Ingeniería</title>
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap">
+<!-- Visor del servicio «Modelo 3D para el cliente» (IFC_a_Calculo/visor_cliente), en versión pública de muestra:
+     el modelo viene de vivienda-talca.mg3d y no pide enlace ni clave. Solo geometría por capas: sin nombres, cálculos ni ubicación. -->
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#eef2f5;font:14px Montserrat,system-ui,sans-serif;color:#071a2c;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+#marca{position:fixed;inset:0;pointer-events:none;opacity:.09;background-repeat:repeat}
+header{position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:10px;align-items:center;background:#fffffff0;border-radius:10px;padding:7px 14px 7px 8px;box-shadow:0 1px 6px #071a2c22;max-width:calc(100% - 24px)}
+header img{height:42px}header b{display:block;font-size:14px}header small{color:#51606e;font-size:11.5px}
+nav{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 8px;pointer-events:none}
+.bot,.hoja{pointer-events:auto;background:#fffffff5;border-radius:12px;box-shadow:0 1px 8px #071a2c2b;padding:6px}
+.bot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+button{font:700 13px Montserrat,system-ui,sans-serif;border:0;border-radius:8px;background:none;color:#24384a;padding:11px 13px;min-height:42px;cursor:pointer}
+button:hover{background:#eaf0f5}button.on{background:#071a2c;color:#fff}
+.hoja{padding:10px 14px;width:min(420px,100%)}.hoja label{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px}
+#altura label{flex-wrap:wrap}#altura b{margin-left:auto}input[type=range]{width:100%;accent-color:#c08a2b}input[type=checkbox]{width:19px;height:19px;accent-color:#c08a2b}
+#medida{position:fixed;left:50%;top:calc(78px + env(safe-area-inset-top));transform:translateX(-50%);background:#071a2c;color:#fff;border-radius:8px;padding:8px 14px;text-align:center;font-size:13px;max-width:92%}
+#medida b{font-size:17px;color:#e8bd62}
+main{position:fixed;inset:0;background:#071a2c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+main img{height:104px;background:#fff;border-radius:14px;padding:10px 16px;margin-bottom:22px}h1{font-size:20px;margin:0 0 8px}main p{margin:0;color:#b9c6d2;max-width:420px;line-height:1.5}
+form{margin-top:18px;display:flex;gap:8px}form input{font:700 18px Montserrat,sans-serif;letter-spacing:2px;text-align:center;width:210px;border:0;border-radius:8px;padding:12px;text-transform:uppercase}
+form input::placeholder{font-weight:400;font-size:13px;letter-spacing:0;text-transform:none}form button{background:#c08a2b;color:#fff}form button:hover{background:#d39a35}
+#prog{width:240px;height:4px;background:#ffffff26;border-radius:2px;margin-top:20px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:#c08a2b}
+</style></head>
+<body>
+<canvas id="cv"></canvas><div id="marca" aria-hidden="true"></div>
+<header id="cab" hidden><img src="../assets/img/logo-mg.png" alt="MG Ingeniería"><div><b id="tit"></b><small id="sub"></small></div></header>
+<div id="medida" hidden></div>
+<nav id="bar" hidden>
+  <div id="capas" class="hoja" hidden></div>
+  <div id="altura" class="hoja" hidden><label>Corte en altura <b id="altv"></b><input id="alt" type="range" min="0" max="1000" value="1000"></label></div>
+  <div class="bot">
+    <button data-v="3d">3D</button><button data-v="planta">Planta</button><button data-v="frente">Frente</button><button data-v="lado">Lado</button>
+    <button id="bCapas">Capas</button><button id="bAlt">Corte</button><button id="bArm">Armadura</button><button id="bMed">Medir</button>
+  </div>
+</nav>
+<main id="caja"><img src="../assets/img/logo-mg.png" alt="MG Ingeniería"><h1 id="msg">Abriendo el modelo…</h1><p id="msg2">Vivienda dos pisos · Talca</p>
+  <div id="prog" hidden><i></i></div></main>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+let V = null, fin = false;
+function aviso(t, s) { $('#caja').hidden = false; $('#msg').textContent = t; $('#msg2').textContent = s || ''; $('#prog').hidden = true; }
+function cerrar(t, s) { fin = true; if (V) { V.botar(); V = null; } for (const k of ['#cab', '#bar', '#medida', '#marca']) $(k).hidden = true; aviso(t || 'No se pudo abrir el modelo', s || 'Vuelva a intentarlo en unos minutos.'); }
+const fecha = t => new Date(t).toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+
+/* ---------------------------------------------------------------- dibujo */
+const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], pto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+class Visor {
+  constructor(cv, buf) {
+    this.cv = cv; const gl = this.gl = cv.getContext('webgl', { antialias: true, alpha: false }); if (!gl) throw new Error('sin 3D');
+    this.ext = gl.getExtension('ANGLE_instanced_arrays');
+    const n = new DataView(buf).getUint32(4, true); this.h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n)));
+    const b0 = Math.ceil((8 + n) / 4) * 4; this.b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, b0), gl.STATIC_DRAW);
+    this.per = {}; for (const c of this.h.capas) if (c.per) this.per[c.id] = new Float32Array(buf.slice(b0 + c.per[0], b0 + c.per[0] + c.per[1] * 32));
+    this.ip = gl.createBuffer(); this.ver = {}; for (const c of this.h.capas) this.ver[c.id] = c.id !== 'armadura';
+    this.corte = 1e9; this.arm = false; this.pts = [];
+    this.luz = (l => { const k = Math.hypot(...l); return l.map(v => v / k); })([-.45, -.6, .66]);
+    this.cam = { yaw: -2.3, pitch: .45, dist: 40, t: [0, 0, 0], fov: .9 }; this.programas(); this.vista('3d'); this.eventos();
+    new ResizeObserver(() => this.pinta()).observe(cv);
+    cv.addEventListener('webglcontextlost', () => { if (!fin) location.reload(); });
+  }
+  programas() {
+    const gl = this.gl, pr = (vs, fs, at) => {
+      const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
+      at.forEach((a, i) => gl.bindAttribLocation(p, i, a)); gl.linkProgram(p); const u = {}; for (let i = 0, k = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < k; i++) { const q = gl.getActiveUniform(p, i).name; u[q] = gl.getUniformLocation(p, q); } return { p, u }; };
+    const F = `precision highp float; varying vec3 w; varying vec3 vn; varying vec4 c; varying float tx; uniform vec3 ojo; uniform vec3 luz; uniform float corte; uniform float alfa; uniform float modo;
+      float azar(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main() {
+        if (w.z > corte) discard;
+        if (modo > 1.5) { vec3 e = fract(gl_FragCoord.z * vec3(1.0, 255.0, 65025.0)); e -= e.yzz * vec3(1.0 / 255.0, 1.0 / 255.0, 0.0); gl_FragColor = vec4(e, 1.0); return; }
+        if (modo > 0.5) { gl_FragColor = vec4(c.rgb, c.a * alfa * (tx > 7.5 ? clamp(7.0 / distance(ojo, w), 0.10, 1.0) : clamp(20.0 / distance(ojo, w), 0.25, 1.0))); return; }
+        vec3 n = normalize(vn), v = normalize(ojo - w), k = c.rgb; if (dot(n, v) < 0.0) n = -n; float d;
+        if (tx > 8.5) { d = 0.34 + 0.60 * max(dot(n, luz), 0.0) + 0.22 * max(dot(n, vec3(-0.44, 0.34, 0.83)), 0.0); k = k * d + vec3(pow(max(dot(n, normalize(luz + v)), 0.0), 36.0) * 0.45); }
+        else if (tx > 7.5) { d = 0.50 + 0.36 * max(dot(n, luz), 0.0) + 0.24 * max(dot(n, vec3(0.73, 0.59, 0.33)), 0.0) + 0.16 * abs(dot(n, v)); k *= d; }
+        else {
+          k *= clamp(0.66 + 0.40 * dot(n, luz) + (n.z > 0.9 ? 0.10 : 0.0), 0.42, 1.12);
+          bool h = abs(n.z) > 0.9; float a = h ? w.x : (abs(n.x) > abs(n.y) ? w.y : w.x), b = h ? w.y : w.z;
+          if (alfa > 0.9 && tx > 0.5 && tx < 1.5) { float f = floor(b / 0.2), x = a + mod(f, 2.0) * 0.2, j = max(step(fract(b / 0.2), 0.05), step(fract(x / 0.4), 0.025)); k *= 0.92 + 0.10 * azar(vec2(floor(x / 0.4), f)); if (!h) k = mix(k, vec3(0.80, 0.78, 0.74), mix(0.09, j * 0.9, clamp(1.6 - distance(ojo, w) / 16.0, 0.0, 1.0))); }
+          else if (alfa > 0.9 && tx > 1.5 && tx < 2.5) k *= 0.975 + 0.035 * azar(floor(vec2(a, b) * 12.0));
+        }
+        gl_FragColor = vec4(min(k, vec3(1.0)), c.a * alfa);
+      }`;
+    const cab = 'uniform mat4 mvp; varying vec3 w; varying vec3 vn; varying vec4 c; varying float tx;';
+    this.pS = pr(`attribute vec3 p; attribute vec4 n; attribute vec4 q; ${cab} void main() { w = p; vn = n.xyz; tx = floor(n.w * 127.0 + 0.5); c = q; gl_Position = mvp * vec4(p, 1.0); }`, F, ['p', 'n', 'q']);
+    const base = 'vec3 u = normalize(cross(d, abs(d.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0))), k = cross(d, u);';
+    this.pT = pr(`attribute vec3 m; attribute vec3 a; attribute vec3 b; attribute float r; attribute vec4 q; ${cab} void main() { vec3 d = normalize(b - a); ${base} vn = u * m.x + k * m.y; w = mix(a, b, m.z) + vn * r; tx = 9.0; c = q; gl_Position = mvp * vec4(w, 1.0); }`, F, ['m', 'a', 'b', 'r', 'q']);
+    this.pP = pr(`attribute vec3 m; attribute vec4 mn; attribute vec3 s; attribute vec3 e; attribute float l; ${cab} void main() { vec3 d = normalize(e); ${base} w = s + u * m.x + k * m.y + d * (m.z < -0.5 ? -l : m.z); vn = u * mn.x + k * mn.y + d * mn.z; tx = 9.0; c = vec4(mn.w > 1.5 ? vec3(0.62, 0.64, 0.66) : mn.w > 0.5 ? vec3(0.82, 0.84, 0.87) : vec3(0.70, 0.72, 0.76), 1.0); gl_Position = mvp * vec4(w, 1.0); }`, F, ['m', 'mn', 's', 'e', 'l']);
+    const sube = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
+    const T = []; for (let i = 0; i < 7; i++) { const A = 2 * Math.PI * i / 7, B = 2 * Math.PI * (i + 1) / 7, a = [Math.cos(A), Math.sin(A)], b = [Math.cos(B), Math.sin(B)]; T.push(...a, 0, ...b, 0, ...b, 1, ...a, 0, ...b, 1, ...a, 1); }
+    this.mT = { b: sube(T), n: T.length / 3 };
+    const malla = P => { const M = []; for (const [r, m, z0, z1, zo, red] of P) for (let i = 0; i < m; i++) {
+      const A = 2 * Math.PI * i / m, C = 2 * Math.PI * (i + 1) / m, a = [Math.cos(A), Math.sin(A)], c = [Math.cos(C), Math.sin(C)], h = [Math.cos((A + C) / 2), Math.sin((A + C) / 2)], na = red ? a : h, nc = red ? c : h, q = (p, z, x, nz) => M.push(p[0] * r, p[1] * r, z, x[0], x[1], nz, zo);
+      q(a, z0, na, 0); q(c, z0, nc, 0); q(c, z1, nc, 0); q(a, z0, na, 0); q(c, z1, nc, 0); q(a, z1, na, 0); q([0, 0], z1, [0, 0], 1); q(a, z1, [0, 0], 1); q(c, z1, [0, 0], 1); } return { b: sube(M), n: M.length / 7 }; };
+    this.mP = [malla([[.0068, 14, 0, .0011, 1, 1], [.0046, 6, .0011, .005, 0, 0], [.0024, 7, -1, 0, 2, 1]]), malla([[.01, 18, 0, .002, 1, 1], [.0098, 6, .002, .01, 0, 0], [.005, 10, -1, .016, 2, 1]])];
+  }
+  base() { const c = this.cam, cp = Math.cos(c.pitch), f = [cp * Math.cos(c.yaw), cp * Math.sin(c.yaw), Math.sin(c.pitch)], x = [-Math.sin(c.yaw), Math.cos(c.yaw), 0]; return { f, x, y: cruz(f, x), ojo: c.t.map((v, i) => v + f[i] * c.dist) }; }
+  mat() {
+    const B = this.base(), c = this.cam, a = this.cv.width / this.cv.height, near = Math.max(.01, Math.min(.3, c.dist * .03)), far = c.dist * 3 + 120, k = 1 / Math.tan(c.fov / 2), e = B.ojo;
+    const W = [B.x[0], B.y[0], B.f[0], 0, B.x[1], B.y[1], B.f[1], 0, B.x[2], B.y[2], B.f[2], 0, -pto(B.x, e), -pto(B.y, e), -pto(B.f, e), 1], P = [k / a, 0, 0, 0, 0, k, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0], M = new Float32Array(16);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let q = 0; q < 4; q++) M[j * 4 + i] += P[q * 4 + i] * W[j * 4 + q];
+    return { M, B, near, far };
+  }
+  vista(v) {
+    const { mn, mx } = this.h.caja, d = mx.map((x, i) => x - mn[i]), c = this.cam;
+    c.t = mx.map((x, i) => (x + mn[i]) / 2);
+    [c.yaw, c.pitch] = { '3d': [-2.3, .45], planta: [-Math.PI / 2, 1.5707], frente: [-Math.PI / 2, 0], lado: [0, 0] }[v];
+    // distancia justa para que las 8 esquinas entren en la parte libre de la pantalla
+    const B = this.base(), th = Math.tan(c.fov / 2) * .74, tw = Math.tan(c.fov / 2) * .94 * innerWidth / innerHeight; c.dist = 2;
+    for (let k = 0; k < 8; k++) { const q = [0, 1, 2].map(i => (k >> i & 1 ? .5 : -.5) * d[i]); c.dist = Math.max(c.dist, pto(q, B.f) + Math.max(Math.abs(pto(q, B.x)) / tw, Math.abs(pto(q, B.y)) / th)); }
+    this.pinta();
+  }
+  pinta() { if (this.pd || !this.gl) return; this.pd = requestAnimationFrame(() => { this.pd = 0; if (this.gl) this.dibuja(0); }); }
+  dibuja(modo) {
+    const gl = this.gl, cv = this.cv, D = Math.min(2, devicePixelRatio || 1), W = Math.round(cv.clientWidth * D), H = Math.round(cv.clientHeight * D), E = this.ext;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    gl.viewport(0, 0, W, H); modo ? gl.clearColor(1, 1, 1, 1) : gl.clearColor(.933, .949, .961, 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    const { M, B } = this.mat(), usa = (P, m, al) => { gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.mvp, false, M); gl.uniform3fv(P.u.ojo, B.ojo); gl.uniform3fv(P.u.luz, this.luz); gl.uniform1f(P.u.corte, this.corte); gl.uniform1f(P.u.modo, m); gl.uniform1f(P.u.alfa, al); };
+    const at = (i, n, t, nor, st, of, dv) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, t, nor, st, of); if (E) E.vertexAttribDivisorANGLE(i, dv || 0); }, nada = () => { for (let i = 0; i < 5; i++) { gl.disableVertexAttribArray(i); if (E) E.vertexAttribDivisorANGLE(i, 0); } };
+    const sol = R => { gl.bindBuffer(gl.ARRAY_BUFFER, this.b); at(0, 3, gl.FLOAT, false, 20, R[0]); at(1, 4, gl.BYTE, true, 20, R[0] + 12); at(2, 4, gl.UNSIGNED_BYTE, true, 20, R[0] + 16); gl.drawArrays(gl.TRIANGLES, 0, R[1]); nada(); };
+    const C = this.h.capas.filter(c => this.ver[c.id]), tenue = c => this.arm && c.solido;
+    gl.disable(gl.BLEND); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+    usa(this.pS, modo, 1); for (const c of C) if (c.tri && !tenue(c)) sol(c.tri);
+    if (E) for (const c of C) if (c.tub) { usa(this.pT, modo, 1); gl.bindBuffer(gl.ARRAY_BUFFER, this.mT.b); at(0, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); const o = c.tub[0]; at(1, 3, gl.FLOAT, false, 32, o, 1); at(2, 3, gl.FLOAT, false, 32, o + 12, 1); at(3, 1, gl.FLOAT, false, 32, o + 24, 1); at(4, 4, gl.UNSIGNED_BYTE, true, 32, o + 28, 1); E.drawArraysInstancedANGLE(gl.TRIANGLES, 0, this.mT.n, c.tub[1]); nada(); }
+    if (E && !modo) for (const c of C) if (c.per) { const d = this.per[c.id], e = B.ojo;
+      for (const t of [0, 1]) { const S = []; for (let i = 0; i < d.length; i += 8) if (d[i + 7] === t) { const x = d[i] - e[0], y = d[i + 1] - e[1], z = d[i + 2] - e[2]; if (x * x + y * y + z * z < 100 && x * B.f[0] + y * B.f[1] + z * B.f[2] < 0) for (let j = 0; j < 7; j++) S.push(d[i + j]); }
+        if (!S.length) continue; usa(this.pP, 0, 1); gl.bindBuffer(gl.ARRAY_BUFFER, this.mP[t].b); at(0, 3, gl.FLOAT, false, 28, 0); at(1, 4, gl.FLOAT, false, 28, 12); gl.bindBuffer(gl.ARRAY_BUFFER, this.ip); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(S), gl.DYNAMIC_DRAW);
+        at(2, 3, gl.FLOAT, false, 28, 0, 1); at(3, 3, gl.FLOAT, false, 28, 12, 1); at(4, 1, gl.FLOAT, false, 28, 24, 1); E.drawArraysInstancedANGLE(gl.TRIANGLES, 0, this.mP[t].n, S.length / 7); nada(); } }
+    gl.disable(gl.POLYGON_OFFSET_FILL); if (modo) return;
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const lin = (c, al) => { if (!c.lin) return; usa(this.pS, 1, al); gl.bindBuffer(gl.ARRAY_BUFFER, this.b); at(0, 3, gl.FLOAT, false, 16, c.lin[0]); at(2, 4, gl.UNSIGNED_BYTE, true, 16, c.lin[0] + 12); gl.vertexAttrib4f(1, 0, 0, 0, c.solido ? 0 : 8 / 127); gl.drawArrays(gl.LINES, 0, c.lin[1]); nada(); };
+    for (const c of C) if (!tenue(c)) lin(c, 1);
+    gl.depthMask(false); for (const c of C) { if (tenue(c)) { usa(this.pS, 0, .11); sol(c.tri); lin(c, .45); } else if (c.tra) { usa(this.pS, 0, 1); sol(c.tra); } } gl.depthMask(true); gl.disable(gl.BLEND);
+    this.cotas(M, W, H, D);
+  }
+  // puntos y línea de la medida, siempre encima
+  cotas(M, W, H, D) { const d = $('#cota'); if (!d) return; const q = this.pts.map(p => { const w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15]; return w < 0 ? null : [((M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12]) / w + 1) / 2 * W / D, (1 - (M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13]) / w) / 2 * H / D]; }).filter(Boolean);
+    const l = d.querySelector('line'), C = d.querySelectorAll('circle'); C.forEach((c, i) => { c.style.display = q[i] ? '' : 'none'; if (q[i]) { c.setAttribute('cx', q[i][0]); c.setAttribute('cy', q[i][1]); } }); l.style.display = q[1] ? '' : 'none'; if (q[1]) { l.setAttribute('x1', q[0][0]); l.setAttribute('y1', q[0][1]); l.setAttribute('x2', q[1][0]); l.setAttribute('y2', q[1][1]); } }
+  punto(x, y) {
+    const gl = this.gl, D = this.cv.width / this.cv.clientWidth, H = this.cv.height, W = this.cv.width, R = Math.round(6 * D), N = 2 * R + 1, b = new Uint8Array(N * N * 4), X = Math.round(x * D), Y = Math.round(H - y * D);
+    this.dibuja(2); gl.readPixels(X - R, Y - R, N, N, gl.RGBA, gl.UNSIGNED_BYTE, b); this.dibuja(0); let d = null, m = 1e9;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const o = (j * N + i) * 4, z = b[o] / 255 + b[o + 1] / 65025 + b[o + 2] / 16581375, q = (i - R) ** 2 + (j - R) ** 2; if (z > 0 && z < .99999 && q < m) { m = q; d = z; } }
+    if (d == null) return null; const { B, near: n, far: f } = this.mat(), s = 2 * n * f / (f + n - (2 * d - 1) * (f - n)), t = Math.tan(this.cam.fov / 2), a = (X / W * 2 - 1) * t * W / H * s, c = (Y / H * 2 - 1) * t * s;
+    return [0, 1, 2].map(i => B.ojo[i] - B.f[i] * s + B.x[i] * a + B.y[i] * c);
+  }
+  gira(dx, dy) { const c = this.cam; c.yaw -= dx * .006; c.pitch = Math.max(-1.3, Math.min(1.5707, c.pitch + dy * .006)); this.pinta(); }
+  mueve(dx, dy) { const B = this.base(), s = 2 * Math.max(this.cam.dist, 2) * Math.tan(this.cam.fov / 2) / this.cv.clientHeight; for (let i = 0; i < 3; i++) this.cam.t[i] += (-dx * B.x[i] + dy * B.y[i]) * s; this.pinta(); }
+  // acerca hacia la pieza que está bajo el cursor o entre los dedos: ese punto no se mueve en la pantalla
+  acerca(f, P) { const c = this.cam, B = this.base(); P = P || c.t; const v = B.ojo.map((o, i) => o - P[i]), d = pto(v, B.f); if (d <= 0) return; f = Math.max(f, .08 / d); if (d * f > 300) return; c.dist = d * f; for (let i = 0; i < 3; i++) c.t[i] = P[i] + v[i] * f - B.f[i] * c.dist; this.pinta(); }
+  eventos() {
+    const cv = this.cv, D = new Map(); let G = null, Z = null, mov = 0;
+    const rel = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); D.set(e.pointerId, rel(e)); mov = D.size > 1 ? 99 : 0; if (D.size === 2) { const [a, b] = [...D.values()]; G = { l: Math.hypot(a[0] - b[0], a[1] - b[1]), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], P: this.punto((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) }; } });
+    cv.addEventListener('pointermove', e => { const p = D.get(e.pointerId); if (!p) return; const q = rel(e), dx = q[0] - p[0], dy = q[1] - p[1]; D.set(e.pointerId, q); mov += Math.abs(dx) + Math.abs(dy);
+      if (D.size === 1) { if (mov > 5) this.gira(dx, dy); }
+      else if (D.size === 2 && G) { const [a, b] = [...D.values()], l = Math.hypot(a[0] - b[0], a[1] - b[1]), c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (l > 10 && G.l > 10) this.acerca(G.l / l, G.P); G.l = l; G.c = c; } });
+    const suelta = e => { if (!D.delete(e.pointerId)) return; if (e.type === 'pointerup' && !D.size && mov <= 5 && this.med) this.marca(...rel(e)); if (D.size < 2) G = null; };
+    cv.addEventListener('pointerup', suelta); cv.addEventListener('pointercancel', suelta);
+    cv.addEventListener('wheel', e => { e.preventDefault(); const p = rel(e), t = Date.now(); if (!Z || Math.hypot(Z.x - p[0], Z.y - p[1]) > 3 || t - Z.t > 900) Z = { x: p[0], y: p[1], P: this.punto(...p) }; Z.t = t; this.acerca(Math.exp(Math.max(-150, Math.min(150, e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY)) * .0014), Z.P); }, { passive: false });
+    cv.addEventListener('dblclick', e => { if (!this.med) this.acerca(.5, this.punto(...rel(e))); });
+  }
+  marca(x, y) { const p = this.punto(x, y); if (!p) return; if (this.pts.length > 1) this.pts = []; this.pts.push(p); textoMedida(this.pts); this.pinta(); }
+  botar() { const gl = this.gl; this.gl = null; gl.deleteBuffer(this.b); const x = gl.getExtension('WEBGL_lose_context'); this.per = this.h = null; if (x) x.loseContext(); this.cv.remove(); const c = $('#cota'); if (c) c.remove(); }
+}
+const n3 = v => v.toLocaleString('es-CL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function textoMedida(P) { const m = $('#medida'); if (P.length < 2) { m.innerHTML = P.length ? 'Toque el segundo punto' : 'Toque dos puntos del modelo'; return; }
+  const d = P[1].map((v, i) => v - P[0][i]); m.innerHTML = `<b>${n3(Math.hypot(...d))} m</b><br>en planta ${n3(Math.hypot(d[0], d[1]))} · en altura ${n3(Math.abs(d[2]))}<br><small>Medida aproximada: para construir mandan los planos</small>`; }
+function mostrar(buf, j) {
+  document.body.insertAdjacentHTML('beforeend', '<svg id="cota" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"><line stroke="#c0392b" stroke-width="2"/><circle r="5" fill="#c0392b" stroke="#fff" stroke-width="2"/><circle r="5" fill="#c0392b" stroke="#fff" stroke-width="2"/></svg>');
+  try { V = new Visor($('#cv'), buf); } catch (e) { return cerrar('Este equipo no puede mostrar el modelo 3D', 'Actualice el navegador o ábralo en otro teléfono o computador.'); }
+  const H = V.h, zt = H.caja.mx[2] + 1.6, zb = H.caja.mn[2] - .1;
+  $('#tit').textContent = j.titulo; $('#sub').textContent = j.sub;
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 460; c.height = 260; x.translate(230, 130); x.rotate(-.42); x.textAlign = 'center'; x.font = 'bold 21px sans-serif'; x.fillText('MG INGENIERÍA', 0, -8); x.font = '15px sans-serif'; x.fillText(j.para || '', 0, 16); $('#marca').style.backgroundImage = `url(${c.toDataURL()})`;
+  const cap = H.capas.filter(q => q.id !== 'armadura');
+  $('#capas').append(...cap.map(q => { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.checked = true; i.onchange = () => { V.ver[q.id] = i.checked; V.pinta(); }; l.append(i, q.nombre); return l; }));
+  $('#bArm').hidden = !H.capas.some(q => q.id === 'armadura');
+  $('#bArm').onclick = e => { V.arm = V.ver.armadura = !V.arm; e.currentTarget.classList.toggle('on', V.arm); V.pinta(); };
+  const hoja = (b, h) => $(b).onclick = () => { for (const [B, K] of [['#bCapas', '#capas'], ['#bAlt', '#altura']]) { const on = K === h && $(K).hidden; $(K).hidden = !on; $(B).classList.toggle('on', on); } }; hoja('#bCapas', '#capas'); hoja('#bAlt', '#altura');
+  $('#alt').oninput = e => { const t = e.target.value / 1000, z = zb + (zt - zb) * t; V.corte = t >= 1 ? 1e9 : z; $('#altv').textContent = t >= 1 ? 'completo' : `N${z < 0 ? '' : '+'}${n3(z)}`; V.pinta(); }; $('#altv').textContent = 'completo';
+  $('#bMed').onclick = e => { V.med = !V.med; V.pts = []; e.currentTarget.classList.toggle('on', V.med); $('#medida').hidden = !V.med; textoMedida([]); V.pinta(); };
+  for (const b of document.querySelectorAll('[data-v]')) b.onclick = () => V.vista(b.dataset.v);
+  $('#cab').hidden = false; $('#caja').hidden = true;   // en el sitio solo se gira y se acerca: sin barra de herramientas
+}
+
+async function abrir() {
+  $('#prog').hidden = false;
+  const m = await fetch('vivienda-talca.mg3d?v=20261230'); if (!m.ok) return cerrar();
+  const tot = +m.headers.get('Content-Length') || 3755647, L = m.body.getReader(), P = []; let n = 0;
+  for (;;) { const { done, value } = await L.read(); if (done) break; P.push(value); n += value.length; $('#prog i').style.width = Math.min(100, n / tot * 100) + '%'; }
+  const buf = await new Response(new Blob(P).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  mostrar(buf, { titulo: 'Vivienda dos pisos · Talca', sub: 'Modelo estructural · MG Ingeniería', para: '' });
+}
+abrir().catch(() => cerrar('Este equipo no puede mostrar el modelo 3D', 'Actualice el navegador o ábralo en otro teléfono o computador.'));
+})();
+</script></body></html>

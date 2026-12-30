@@ -76,6 +76,8 @@ aside{display:none!important}
 .titleblock .sub{color:#e6bd6d!important}
 .btn[aria-pressed="true"]{background:#0a1f44!important;border-color:#0a1f44!important;color:#fff!important}
 .btn:hover{border-color:#c8952f!important}
+/* En el sitio solo se gira y se acerca (criterio del dueño, 30 dic 2026) */
+.controls,#labels{display:none!important}
 </style>
 <div class="wrap">
   <section class="stage" aria-label="Modelo 3D de la escalera">
@@ -175,7 +177,7 @@ renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputEncoding=THREE.sRGBEncoding; renderer.localClippingEnabled=true;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(38,1,0.02,200);
-const controls=new THREE.OrbitControls(camera,canvas); controls.enableDamping=true; controls.dampingFactor=0.08;
+const controls=new THREE.OrbitControls(camera,canvas); controls.enableDamping=true; controls.dampingFactor=0.08; controls.enablePan=false;
 scene.add(new THREE.HemisphereLight(0xffffff,0x8a8a80,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.85); sun.position.set(-4,9,-3); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:1,far:30}); sun.target.position.set(2,1.5,2); scene.add(sun); scene.add(sun.target);
