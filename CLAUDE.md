@@ -49,7 +49,9 @@ Modelos 3D de `proyectos/` (criterio del dueño, 30 dic 2026): en el sitio solo 
 sin botones, vistas, capas, selección ni desplazamiento lateral. Cada visor lleva al inicio un bloqueo
 que no lo deja abrir fuera de mgingenieria.cl (ni guardado ni incrustado en otro sitio), además de marca
 de agua y bloqueo de clic derecho y Ctrl+S/U/P. Un modelo nuevo se publica sin armadura ni datos de
-cálculo, y si es un archivo de datos, cifrado (como `vivienda-talca.bin`). La clave va en la página: es
+cálculo, y si es un archivo de datos, cifrado (como `vivienda-talca.bin`). Café del Cabo y Escalera Lugano
+son versiones livianas: solo la forma visible, horneada y cifrada en `cafe-del-cabo.bin` y
+`escalera-casa-lugano.bin`; el código original que armaba esos modelos ya no está en el sitio. La clave va en la página: es
 una barrera, no un secreto, así que nunca se publica algo que no deba verse.
 
 Al cambiar `styles.css` o `main.js`, subir el número `?v=` de sus enlaces en `index.html`,
