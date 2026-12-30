@@ -690,6 +690,22 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
 .testimonio figcaption strong{color:var(--ink)}
 @media (max-width:760px){.stars label{width:40px;height:40px;background-size:32px}}
 
+/* Instagram: franja ancha bajo las tarjetas de contacto */
+.contact-ig{
+  display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.6rem;margin-top:1.4rem;
+  padding:1.3rem 1.6rem;border-radius:var(--radius);color:#fff;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.13);
+  transition:background .3s,border-color .3s;
+}
+.contact-ig:hover{background:rgba(255,255,255,.1);border-color:rgba(200,149,47,.5)}
+.contact-ig .ico{width:34px;height:34px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--gold);flex:none}
+.contact-ig-txt{display:flex;flex-direction:column}
+.contact-ig-h{font-size:.82rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-300)}
+.contact-ig strong{font-size:.98rem}
+.contact-ig-sub{color:rgba(255,255,255,.62);font-size:.9rem;flex:1;min-width:12rem}
+.contact-ig .contact-go{margin:0}
+.contact-ig:hover .contact-go{color:var(--gold-300)}
+
 </style>
 </head>
 <body>
@@ -1476,6 +1492,13 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
         <h3>Horario</h3><p>Lunes a viernes<br>09:00 – 18:00 h</p><span class="contact-go">Respuesta en 24 h hábiles</span>
       </div>
     </div>
+
+    <a class="contact-ig reveal" href="https://www.instagram.com/myg_ingenieria/" target="_blank" rel="noopener">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+      <span class="contact-ig-txt"><span class="contact-ig-h">Instagram</span><strong>@myg_ingenieria</strong></span>
+      <span class="contact-ig-sub">Proyectos, obras y novedades de la oficina</span>
+      <span class="contact-go">Ver perfil →</span>
+    </a>
   </div>
 </section>
 
@@ -1504,6 +1527,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
       <ul>
         <li><a href="tel:+56996761602">+56 9 9676 1602</a> · <a href="https://wa.me/56996761602" target="_blank" rel="noopener">WhatsApp</a></li>
         <li><a href="mailto:maguayo@mgingenieria.cl">maguayo@mgingenieria.cl</a></li>
+        <li><a href="https://www.instagram.com/myg_ingenieria/" target="_blank" rel="noopener">Instagram @myg_ingenieria</a></li>
         <li>Curicó, Región del Maule</li>
       </ul>
     </div>
@@ -1531,6 +1555,7 @@ a.contact-card:hover{background:rgba(255,255,255,.1);transform:translateY(-6px);
   "image": "https://mgingenieria.cl/assets/img/og.jpg",
   "telephone": "+56996761602",
   "email": "maguayo@mgingenieria.cl",
+  "sameAs": ["https://www.instagram.com/myg_ingenieria/"],
   "address": {
     "@type": "PostalAddress",
     "addressLocality": "Curicó",
